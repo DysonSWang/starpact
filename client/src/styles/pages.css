@@ -181,7 +181,7 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-full);
-  background: var(--primary-gradient);
+  background: #667eea;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -248,7 +248,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-full);
-  background: var(--primary-gradient);
+  background: #667eea;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -276,7 +276,7 @@
 }
 
 .message-bubble-me {
-  background: var(--primary-gradient);
+  background: #07C160;
   color: white;
   border-bottom-right-radius: var(--radius-sm);
 }

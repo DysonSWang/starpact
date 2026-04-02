@@ -53,6 +53,13 @@
   --transition-fast: 0.15s ease;
   --transition-base: 0.3s ease;
   --transition-slow: 0.5s ease;
+
+  /* 微信聊天风格颜色 */
+  --wechat-header-bg: #EDEDED;
+  --wechat-sent-bubble: #07C160;
+  --wechat-received-bubble: #ffffff;
+  --wechat-chat-bg: #F5F5F5;
+  --wechat-input-bg: #F7F7F7;
 }
 
 /* 全局重置 */
@@ -130,8 +137,8 @@ body {
 
 /* 输入框 */
 .input-modern {
-  background: var(--bg-glass);
-  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: var(--radius-md);
   padding: 14px 16px;
   font-size: 15px;
@@ -144,6 +151,7 @@ body {
   outline: none;
   border-color: var(--primary-color);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .input-modern::placeholder {
@@ -288,6 +296,17 @@ body {
   body {
     padding-left: max(0px, env(safe-area-inset-left));
     padding-right: max(0px, env(safe-area-inset-right));
+  }
+}
+
+/* 减少动画 - 无障碍支持 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
