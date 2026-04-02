@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env.local
+.env.*.local
+*.log
+.gstack/
+screenshots/
+uploads/
+*.png
+*.jpg
+*.jpeg
+*.gif
+.DS_Store

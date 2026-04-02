@@ -1,0 +1,19 @@
+{
+  "name": "starpact",
+  "version": "1.0.0",
+  "description": "**亲密关系成长平台 - 专为情侣设计的专属空间**",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
+  }
+}

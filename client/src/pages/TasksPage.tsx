@@ -1,0 +1,260 @@
+/**
+ * 任务页面
+ */
+
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import BottomNav from '../components/BottomNav';
+import { useTaskStore, useAuthStore } from '../stores/useStore';
+
+export default function TasksPage() {
+  const navigate = useNavigate();
+  const { user } = useAuthStore();
+  const { tasks, loading, error, loadTasks, completeTask, createTask } = useTaskStore();
+  const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+  const [newTaskDescription, setNewTaskDescription] = useState('');
+  const [newTaskType, setNewTaskType] = useState('DAILY');
+  const [newTaskReward, setNewTaskReward] = useState(10);
+  const [creating, setCreating] = useState(false);
+
+  // 加载任务
+  useEffect(() => {
+    loadTasks();
+  }, []);
+
+  // 调试：输出当前任务状态
+  useEffect(() => {
+    console.log('[TasksPage] 当前任务数:', tasks.length);
+    console.log('[TasksPage] 当前筛选:', filter);
+    console.log('[TasksPage] 过滤后任务数:', filteredTasks.length);
+  }, [tasks, filter]);
+
+  const filteredTasks = tasks.filter(task => {
+    if (filter === 'pending') return task.status === 'PENDING';
+    if (filter === 'completed') return task.status === 'COMPLETED' || task.status === 'APPROVED';
+    return true;
+  });
+
+  const handleComplete = async (taskId: string) => {
+    try {
+      await completeTask(taskId);
+    } catch (error) {
+      console.error('完成任务失败:', error);
+    }
+  };
+
+  const handleCreateTask = async () => {
+    if (!newTaskTitle.trim()) {
+      alert('任务标题不能为空');
+      return;
+    }
+
+    setCreating(true);
+    try {
+      const task = await createTask(newTaskTitle, newTaskDescription, newTaskType, newTaskReward);
+      // 手动添加到 store（因为 createTask 只返回任务数据）
+      const currentState = useTaskStore.getState();
+      currentState.addTask({
+        ...task,
+        status: 'PENDING',
+      });
+      setShowCreateModal(false);
+      setNewTaskTitle('');
+      setNewTaskDescription('');
+      setNewTaskType('DAILY');
+      setNewTaskReward(10);
+    } catch (error: any) {
+      alert('创建任务失败：' + (error.message || '请稍后重试'));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const openCreateModal = () => {
+    setShowCreateModal(true);
+  };
+
+  const closeCreateModal = () => {
+    setShowCreateModal(false);
+    setNewTaskTitle('');
+    setNewTaskDescription('');
+    setNewTaskType('DAILY');
+    setNewTaskReward(10);
+  };
+
+  return (
+    <div className="page-container">
+      <div className="app-background" />
+      
+      {/* 头部 */}
+      <div className="page-header">
+        <h1 className="page-title">🎯 关系任务</h1>
+        <button className="btn-icon-btn" onClick={openCreateModal}>
+          ➕
+        </button>
+      </div>
+
+      {/* 筛选器 */}
+      <div className="filter-bar glass-card">
+        <button 
+          className={`filter-chip ${filter === 'all' ? 'active' : ''}`}
+          onClick={() => setFilter('all')}
+        >
+          全部
+        </button>
+        <button 
+          className={`filter-chip ${filter === 'pending' ? 'active' : ''}`}
+          onClick={() => setFilter('pending')}
+        >
+          进行中
+        </button>
+        <button 
+          className={`filter-chip ${filter === 'completed' ? 'active' : ''}`}
+          onClick={() => setFilter('completed')}
+        >
+          已完成
+        </button>
+      </div>
+
+      {/* 任务列表 */}
+      <div className="task-list">
+        {loading ? (
+          <div className="empty-state">
+            <div className="empty-icon">⏳</div>
+            <p className="empty-text">加载中...</p>
+          </div>
+        ) : error ? (
+          <div className="empty-state">
+            <div className="empty-icon">⚠️</div>
+            <p className="empty-text">加载失败：{error}</p>
+          </div>
+        ) : filteredTasks.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">📝</div>
+            <p className="empty-text">还没有任务</p>
+            <button className="btn-primary" onClick={openCreateModal}>
+              创建第一个任务
+            </button>
+          </div>
+        ) : (
+          filteredTasks.map(task => (
+            <div key={task.id} className="task-card glass-card">
+              <div className="task-header">
+                <span className={`task-type-badge task-type-${task.type.toLowerCase()}`}>
+                  {task.type === 'DAILY' && '📅'}
+                  {task.type === 'WEEKLY' && '📆'}
+                  {task.type === 'CHALLENGE' && '🏆'}
+                  {' '}{task.type}
+                </span>
+                <span className={`task-status-badge task-status-${task.status.toLowerCase()}`}>
+                  {task.status === 'PENDING' && '⏳'}
+                  {task.status === 'COMPLETED' && '✅'}
+                  {task.status === 'APPROVED' && '⭐'}
+                  {' '}{task.status}
+                </span>
+              </div>
+              
+              <h3 className="task-title">{task.title}</h3>
+              <p className="task-description">{task.description}</p>
+              
+              <div className="task-footer">
+                <span className="task-reward">
+                  💎 {task.rewardPoints} 积分
+                </span>
+                
+                {task.status === 'PENDING' && (
+                  <button 
+                    className="btn-small btn-primary"
+                    onClick={() => handleComplete(task.id)}
+                  >
+                    完成 ✓
+                  </button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* 底部导航 */}
+      <BottomNav activeTab="tasks" />
+
+      {/* 创建任务模态框 */}
+      {showCreateModal && (
+        <div className="modal-overlay" onClick={closeCreateModal}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">创建新任务</h2>
+              <button className="modal-close" onClick={closeCreateModal}>✕</button>
+            </div>
+
+            <div className="modal-body">
+              <div className="form-group">
+                <label className="form-label">任务标题 *</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  placeholder="例如：每天说一件感谢对方的事"
+                  autoFocus
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">任务描述</label>
+                <textarea
+                  className="form-textarea"
+                  value={newTaskDescription}
+                  onChange={(e) => setNewTaskDescription(e.target.value)}
+                  placeholder="详细描述任务内容..."
+                  rows={3}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">任务类型</label>
+                <select
+                  className="form-select"
+                  value={newTaskType}
+                  onChange={(e) => setNewTaskType(e.target.value)}
+                >
+                  <option value="DAILY">📅 每日任务</option>
+                  <option value="WEEKLY">📆 每周任务</option>
+                  <option value="CHALLENGE">🏆 挑战任务</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">奖励积分</label>
+                <input
+                  type="number"
+                  className="form-input"
+                  value={newTaskReward}
+                  onChange={(e) => setNewTaskReward(Number(e.target.value))}
+                  min={1}
+                  max={1000}
+                />
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button className="btn-secondary" onClick={closeCreateModal}>
+                取消
+              </button>
+              <button
+                className="btn-primary"
+                onClick={handleCreateTask}
+                disabled={creating || !newTaskTitle.trim()}
+              >
+                {creating ? '创建中...' : '创建任务'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

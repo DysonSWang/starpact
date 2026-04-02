@@ -1,0 +1,359 @@
+/**
+ * 任务系统路由 - 任务管理
+ */
+
+import { Router, Request, Response } from 'express';
+import { PrismaClient } from '@prisma/client';
+import { authMiddleware } from '../middleware/auth';
+
+const router = Router();
+const prisma = new PrismaClient();
+
+// 所有任务路由都需要认证
+router.use(authMiddleware);
+
+/**
+ * POST /api/tasks - 创建任务
+ */
+router.post('/', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig } = req.body;
+
+    // 验证必填字段
+    if (!title || title.trim().length === 0) {
+      res.status(400).json({ error: '任务标题不能为空' });
+      return;
+    }
+
+    // 创建任务
+    const task = await prisma.task.create({
+      data: {
+        userId,
+        title,
+        description: description || '',
+        type,
+        rewardPoints,
+        dueDate: dueDate ? new Date(dueDate) : null,
+        repeatType,
+        repeatConfig,
+      },
+    });
+
+    res.status(201).json({
+      task: {
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        type: task.type,
+        status: task.status,
+        rewardPoints: task.rewardPoints,
+        dueDate: task.dueDate,
+        repeatType: task.repeatType,
+        createdAt: task.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error('创建任务失败:', error);
+    res.status(500).json({
+      error: '创建任务失败',
+    });
+  }
+});
+
+/**
+ * GET /api/tasks - 获取任务列表
+ */
+router.get('/', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { status, type, limit = 50 } = req.query;
+
+    // 构建查询条件
+    const where: any = { userId };
+    
+    if (status) {
+      where.status = status;
+    }
+    
+    if (type) {
+      where.type = type;
+    }
+
+    // 查询任务
+    const tasks = await prisma.task.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: Number(limit),
+    });
+
+    res.status(200).json({
+      tasks: tasks.map(task => ({
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        type: task.type,
+        status: task.status,
+        rewardPoints: task.rewardPoints,
+        dueDate: task.dueDate,
+        repeatType: task.repeatType,
+        completedAt: task.completedAt,
+        createdAt: task.createdAt,
+      })),
+    });
+  } catch (error) {
+    console.error('获取任务列表失败:', error);
+    res.status(500).json({
+      error: '获取任务列表失败',
+    });
+  }
+});
+
+/**
+ * GET /api/tasks/:id - 获取任务详情
+ */
+router.get('/:id', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { id } = req.params;
+
+    const task = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!task) {
+      res.status(404).json({ error: '任务不存在' });
+      return;
+    }
+
+    // 检查权限
+    if (task.userId !== userId) {
+      res.status(403).json({ error: '无权访问此任务' });
+      return;
+    }
+
+    res.status(200).json({
+      task: {
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        type: task.type,
+        status: task.status,
+        rewardPoints: task.rewardPoints,
+        dueDate: task.dueDate,
+        repeatType: task.repeatType,
+        repeatConfig: task.repeatConfig,
+        completedAt: task.completedAt,
+        reviewedAt: task.reviewedAt,
+        reviewStatus: task.reviewStatus,
+        reviewComment: task.reviewComment,
+        createdAt: task.createdAt,
+        updatedAt: task.updatedAt,
+      },
+    });
+  } catch (error) {
+    console.error('获取任务详情失败:', error);
+    res.status(500).json({
+      error: '获取任务详情失败',
+    });
+  }
+});
+
+/**
+ * PUT /api/tasks/:id - 更新任务
+ */
+router.put('/:id', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { id } = req.params;
+    const { title, description, rewardPoints, dueDate } = req.body;
+
+    const task = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!task) {
+      res.status(404).json({ error: '任务不存在' });
+      return;
+    }
+
+    // 检查权限
+    if (task.userId !== userId) {
+      res.status(403).json({ error: '无权修改此任务' });
+      return;
+    }
+
+    // 更新任务
+    const updatedTask = await prisma.task.update({
+      where: { id },
+      data: {
+        title: title || task.title,
+        description: description !== undefined ? description : task.description,
+        rewardPoints: rewardPoints !== undefined ? rewardPoints : task.rewardPoints,
+        dueDate: dueDate ? new Date(dueDate) : task.dueDate,
+      },
+    });
+
+    res.status(200).json({
+      task: {
+        id: updatedTask.id,
+        title: updatedTask.title,
+        description: updatedTask.description,
+        rewardPoints: updatedTask.rewardPoints,
+        dueDate: updatedTask.dueDate,
+        updatedAt: updatedTask.updatedAt,
+      },
+    });
+  } catch (error) {
+    console.error('更新任务失败:', error);
+    res.status(500).json({
+      error: '更新任务失败',
+    });
+  }
+});
+
+/**
+ * POST /api/tasks/:id/complete - 完成任务
+ */
+router.post('/:id/complete', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { id } = req.params;
+    const { notes } = req.body;
+
+    const task = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!task) {
+      res.status(404).json({ error: '任务不存在' });
+      return;
+    }
+
+    // 检查权限
+    if (task.userId !== userId) {
+      res.status(403).json({ error: '无权完成此任务' });
+      return;
+    }
+
+    // 检查任务状态
+    if (task.status === 'COMPLETED' || task.status === 'APPROVED' || task.status === 'REJECTED') {
+      res.status(400).json({ error: '任务已完成或已审核' });
+      return;
+    }
+
+    // 更新任务状态
+    const updatedTask = await prisma.task.update({
+      where: { id },
+      data: {
+        status: 'COMPLETED',
+        completedAt: new Date(),
+      },
+    });
+
+    res.status(200).json({
+      task: {
+        id: updatedTask.id,
+        status: updatedTask.status,
+        completedAt: updatedTask.completedAt,
+      },
+    });
+  } catch (error) {
+    console.error('完成任务失败:', error);
+    res.status(500).json({
+      error: '完成任务失败',
+    });
+  }
+});
+
+/**
+ * POST /api/tasks/:id/review - 审核任务
+ */
+router.post('/:id/review', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { id } = req.params;
+    const { approved, comment } = req.body;
+
+    const task = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!task) {
+      res.status(404).json({ error: '任务不存在' });
+      return;
+    }
+
+    // 检查任务是否已完成待审核
+    if (task.status !== 'COMPLETED') {
+      res.status(400).json({ error: '任务未完成，无法审核' });
+      return;
+    }
+
+    // 更新任务状态
+    const updatedTask = await prisma.task.update({
+      where: { id },
+      data: {
+        status: approved ? 'APPROVED' : 'REJECTED',
+        reviewedBy: userId,
+        reviewedAt: new Date(),
+        reviewStatus: approved ? 'APPROVED' : 'REJECTED',
+        reviewComment: comment || '',
+      },
+    });
+
+    res.status(200).json({
+      task: {
+        id: updatedTask.id,
+        status: updatedTask.status,
+        reviewStatus: updatedTask.reviewStatus,
+        reviewComment: updatedTask.reviewComment,
+        reviewedAt: updatedTask.reviewedAt,
+      },
+    });
+  } catch (error) {
+    console.error('审核任务失败:', error);
+    res.status(500).json({
+      error: '审核任务失败',
+    });
+  }
+});
+
+/**
+ * DELETE /api/tasks/:id - 删除任务
+ */
+router.delete('/:id', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.userId;
+    const { id } = req.params;
+
+    const task = await prisma.task.findUnique({
+      where: { id },
+    });
+
+    if (!task) {
+      res.status(404).json({ error: '任务不存在' });
+      return;
+    }
+
+    // 检查权限
+    if (task.userId !== userId) {
+      res.status(403).json({ error: '无权删除此任务' });
+      return;
+    }
+
+    // 删除任务
+    await prisma.task.delete({
+      where: { id },
+    });
+
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('删除任务失败:', error);
+    res.status(500).json({
+      error: '删除任务失败',
+    });
+  }
+});
+
+export default router;
