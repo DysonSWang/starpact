@@ -1,23 +1,209 @@
 /**
- * 小屋页面 - 整合 D-S 项目 CottageView 优秀设计
+ * 小屋页面 - 装饰购买与展示
  * 移动端优先 + 现代风格
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import BottomNav from '../components/BottomNav';
-import { useCottageStore } from '../stores/useStore';
+import { useAuthStore } from '../stores/useStore';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+interface Decoration {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  warmthBonus: number;
+  image: string;
+  type: string;
+  owned: boolean;
+  placed: boolean;
+  position: { x: number; y: number } | null;
+  rotation: number;
+  scale: number;
+}
+
+interface Cottage {
+  id: string;
+  warmthScore: number;
+  level: number;
+  decorations: Decoration[];
+}
+
+interface ShopItem {
+  id?: string;
+  name: string;
+  price: number;
+  warmth: number;
+  icon: string;
+}
+
+const SHOP_ITEMS: ShopItem[] = [
+  { name: '温馨台灯', price: 50, warmth: 10, icon: '💡' },
+  { name: '绿植盆栽', price: 80, warmth: 15, icon: '🌿' },
+  { name: '舒适沙发', price: 150, warmth: 25, icon: '🛋️' },
+  { name: '装饰画', price: 60, warmth: 12, icon: '🖼️' },
+  { name: '小猫咪', price: 200, warmth: 30, icon: '🐱' },
+  { name: '星星灯', price: 100, warmth: 20, icon: '✨' },
+  { name: '毛毯', price: 70, warmth: 14, icon: '🧶' },
+  { name: '茶几', price: 120, warmth: 18, icon: '🪑' },
+];
 
 export default function CottagePage() {
-  const { decorations, warmthScore, level, exp } = useCottageStore();
+  const { user } = useAuthStore();
+  const [cottage, setCottage] = useState<Cottage | null>(null);
+  const [ownedDecorations, setOwnedDecorations] = useState<Decoration[]>([]);
+  const [balance, setBalance] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<'view' | 'decorate' | 'shop'>('view');
+  const [loading, setLoading] = useState(false);
+  const [buyingItem, setBuyingItem] = useState<string | null>(null);
+  const [error, setError] = useState('');
 
+  const loadCottage = async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      const [cottageRes, decorationsRes, balanceRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/cottages/my`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${API_BASE_URL}/cottages/decorations`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        fetch(`${API_BASE_URL}/rewards/balance`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
+
+      const cottageData = await cottageRes.json();
+      const decorationsData = await decorationsRes.json();
+      const balanceData = await balanceRes.json();
+
+      setCottage({
+        ...cottageData.cottage,
+        decorations: cottageData.cottage.decorations || [],
+      });
+      setOwnedDecorations(decorationsData.decorations || []);
+      setBalance(balanceData.balance || 0);
+    } catch (err) {
+      setError('加载小屋失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadCottage();
+  }, [user]);
+
+  const handleBuy = async (item: ShopItem) => {
+    if (!user) {
+      alert('请先登录');
+      return;
+    }
+
+    if (balance < item.price) {
+      alert('积分不足，完成任务可以获得更多积分哦~');
+      return;
+    }
+
+    setBuyingItem(item.name);
+    setError('');
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE_URL}/cottages/decorations`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          name: item.name,
+          description: `温暖度 +${item.warmth}`,
+          price: item.price,
+          warmthBonus: item.warmth,
+          image: item.icon,
+          type: 'FURNITURE',
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || '购买失败');
+      }
+
+      alert(`购买成功！${item.icon} ${item.name} 已添加到你的装饰栏`);
+      loadCottage(); // 刷新数据
+    } catch (err: any) {
+      setError(err.message || '购买失败');
+      alert(err.message || '购买失败');
+    } finally {
+      setBuyingItem(null);
+    }
+  };
+
+  const handlePlace = async (decorationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE_URL}/cottages/decorations/${decorationId}/place`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          position: {
+            x: Math.random() * 60 + 20,
+            y: Math.random() * 40 + 40,
+          },
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('摆放失败');
+      }
+
+      loadCottage(); // 刷新数据
+    } catch (err: any) {
+      alert(err.message || '摆放失败');
+    }
+  };
+
+  const handleRemove = async (decorationId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`${API_BASE_URL}/cottages/decorations/${decorationId}/remove`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error('移除失败');
+      }
+
+      loadCottage(); // 刷新数据
+    } catch (err: any) {
+      alert(err.message || '移除失败');
+    }
+  };
+
+  const warmthScore = cottage?.warmthScore || 0;
+  const level = cottage?.level || 1;
+  const exp = warmthScore;
   const expNeeded = level * 100;
   const expPercent = Math.min(100, (warmthScore / expNeeded) * 100);
+
+  const placedDecorations = ownedDecorations.filter((d) => d.placed);
+  const unplacedDecorations = ownedDecorations.filter((d) => !d.placed);
 
   return (
     <div className="page-container cottage-page">
       <div className="app-background" />
-      
+
       {/* 头部 - 温暖度展示 */}
       <div className="cottage-header glass-card">
         <div className="warmth-display">
@@ -26,13 +212,16 @@ export default function CottagePage() {
             <div className="warmth-score-large">{warmthScore}</div>
             <div className="warmth-level-badge">Lv.{level}</div>
           </div>
+          <div className="balance-mini">
+            💎 {balance}
+          </div>
         </div>
-        
+
         {/* 经验条 */}
         <div className="exp-bar-container">
           <div className="exp-bar">
-            <div 
-              className="exp-bar-fill" 
+            <div
+              className="exp-bar-fill"
               style={{ width: `${expPercent}%` }}
             />
           </div>
@@ -44,21 +233,21 @@ export default function CottagePage() {
 
       {/* 标签切换 */}
       <div className="tab-bar-modern">
-        <button 
+        <button
           className={`tab-btn-modern ${activeTab === 'view' ? 'active' : ''}`}
           onClick={() => setActiveTab('view')}
         >
           <span className="tab-icon">👀</span>
           <span>查看</span>
         </button>
-        <button 
+        <button
           className={`tab-btn-modern ${activeTab === 'decorate' ? 'active' : ''}`}
           onClick={() => setActiveTab('decorate')}
         >
           <span className="tab-icon">🎨</span>
           <span>装扮</span>
         </button>
-        <button 
+        <button
           className={`tab-btn-modern ${activeTab === 'shop' ? 'active' : ''}`}
           onClick={() => setActiveTab('shop')}
         >
@@ -76,35 +265,35 @@ export default function CottagePage() {
               <div className="cottage-house">🏠</div>
               <div className="cottage-floor" />
             </div>
-            
+
             {/* 装饰物 */}
-            {decorations.filter(d => d.placed).map(dec => (
-              <div 
-                key={dec.id} 
+            {placedDecorations.map((dec) => (
+              <div
+                key={dec.id}
                 className="cottage-decoration-modern"
                 style={{
-                  left: dec.x || `${Math.random() * 60 + 20}%`,
-                  top: dec.y || `${Math.random() * 40 + 40}%`,
+                  left: dec.position?.x || `${Math.random() * 60 + 20}%`,
+                  top: dec.position?.y || `${Math.random() * 40 + 40}%`,
                 }}
               >
-                <span className="decoration-emoji">{dec.emoji}</span>
+                <span className="decoration-emoji">{dec.image || '🪑'}</span>
               </div>
             ))}
           </div>
-          
+
           {/* 小屋信息 */}
           <div className="cottage-info-cards">
             <div className="info-card glass-card">
               <div className="info-card-icon">📦</div>
               <div className="info-card-content">
-                <div className="info-card-value">{decorations.length}</div>
+                <div className="info-card-value">{ownedDecorations.length}</div>
                 <div className="info-card-label">装饰总数</div>
               </div>
             </div>
             <div className="info-card glass-card">
               <div className="info-card-icon">✨</div>
               <div className="info-card-content">
-                <div className="info-card-value">{decorations.filter(d => d.placed).length}</div>
+                <div className="info-card-value">{placedDecorations.length}</div>
                 <div className="info-card-label">已摆放</div>
               </div>
             </div>
@@ -116,12 +305,17 @@ export default function CottagePage() {
       {activeTab === 'decorate' && (
         <div className="decorate-panel-modern">
           <h3 className="panel-title-modern">我的装饰</h3>
-          
-          {decorations.length === 0 ? (
+
+          {loading ? (
+            <div className="empty-state-modern glass-card">
+              <div className="empty-icon-large">⏳</div>
+              <p className="empty-text-modern">加载中...</p>
+            </div>
+          ) : ownedDecorations.length === 0 ? (
             <div className="empty-state-modern glass-card">
               <div className="empty-icon-large">📦</div>
               <p className="empty-text-modern">还没有装饰</p>
-              <button 
+              <button
                 className="btn-primary"
                 onClick={() => setActiveTab('shop')}
               >
@@ -130,20 +324,30 @@ export default function CottagePage() {
             </div>
           ) : (
             <div className="decorations-grid-modern">
-              {decorations.map(dec => (
+              {ownedDecorations.map((dec) => (
                 <div key={dec.id} className="decoration-card-modern glass-card">
-                  <div className="decoration-card-icon">{dec.emoji}</div>
+                  <div className="decoration-card-icon">{dec.image || '🪑'}</div>
                   <div className="decoration-card-info">
                     <div className="decoration-card-name">{dec.name}</div>
                     <div className="decoration-card-warmth">
-                      🔥 +{dec.warmth}
+                      🔥 +{dec.warmthBonus}
                     </div>
                   </div>
                   <div className="decoration-card-status">
                     {dec.placed ? (
-                      <span className="status-badge placed">已摆放</span>
+                      <button
+                        className="btn-small btn-secondary"
+                        onClick={() => handleRemove(dec.id)}
+                      >
+                        移除
+                      </button>
                     ) : (
-                      <span className="status-badge">未摆放</span>
+                      <button
+                        className="btn-small btn-primary"
+                        onClick={() => handlePlace(dec.id)}
+                      >
+                        摆放
+                      </button>
                     )}
                   </div>
                 </div>
@@ -158,27 +362,38 @@ export default function CottagePage() {
         <div className="shop-panel-modern">
           <h3 className="panel-title-modern">装饰商店</h3>
           <div className="shop-grid-modern">
-            {/* 示例商品 */}
-            {[
-              { name: '温馨台灯', price: 50, warmth: 10, icon: '💡' },
-              { name: '绿植盆栽', price: 80, warmth: 15, icon: '🌿' },
-              { name: '舒适沙发', price: 150, warmth: 25, icon: '🛋️' },
-              { name: '装饰画', price: 60, warmth: 12, icon: '🖼️' },
-              { name: '小猫咪', price: 200, warmth: 30, icon: '🐱' },
-              { name: '星星灯', price: 100, warmth: 20, icon: '✨' },
-            ].map((item, index) => (
-              <div key={index} className="shop-item-card glass-card">
-                <div className="shop-item-icon">{item.icon}</div>
-                <div className="shop-item-info">
-                  <div className="shop-item-name">{item.name}</div>
-                  <div className="shop-item-warmth">🔥 +{item.warmth}</div>
+            {SHOP_ITEMS.map((item, index) => {
+              const owned = ownedDecorations.some(
+                (d) => d.name === item.name
+              );
+              return (
+                <div key={index} className="shop-item-card glass-card">
+                  <div className="shop-item-icon">{item.icon}</div>
+                  <div className="shop-item-info">
+                    <div className="shop-item-name">{item.name}</div>
+                    <div className="shop-item-warmth">
+                      🔥 +{item.warmth}
+                    </div>
+                  </div>
+                  <div className="shop-item-price">
+                    💎 {item.price}
+                  </div>
+                  {owned ? (
+                    <button className="btn-buy" disabled>
+                      已拥有
+                    </button>
+                  ) : (
+                    <button
+                      className={`btn-buy ${buyingItem === item.name ? 'loading' : ''}`}
+                      onClick={() => handleBuy(item)}
+                      disabled={buyingItem === item.name || balance < item.price}
+                    >
+                      {buyingItem === item.name ? '购买中...' : '购买'}
+                    </button>
+                  )}
                 </div>
-                <div className="shop-item-price">
-                  💎 {item.price}
-                </div>
-                <button className="btn-buy">购买</button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}

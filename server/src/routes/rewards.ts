@@ -185,31 +185,11 @@ router.post('/redeem', async (req: Request, res: Response) => {
       return;
     }
 
-    // 计算用户积分余额
-    const tasks = await prisma.task.findMany({
-      where: {
-        userId,
-        status: 'APPROVED',
-      },
-      select: {
-        rewardPoints: true,
-      },
+    // 使用 PointLedger 计算真实余额
+    const ledgers = await prisma.pointLedger.findMany({
+      where: { userId },
     });
-
-    const totalEarned = tasks.reduce((sum, task) => sum + task.rewardPoints, 0);
-
-    const redemptions = await prisma.rewardRedemption.findMany({
-      where: {
-        userId,
-        status: 'COMPLETED',
-      },
-      include: {
-        item: true,
-      },
-    });
-
-    const totalSpent = redemptions.reduce((sum, redemption) => sum + redemption.item.price * redemption.quantity, 0);
-    const balance = totalEarned - totalSpent;
+    const balance = ledgers.reduce((sum, l) => sum + l.amount, 0);
 
     // 检查积分是否足够
     const totalPrice = item.price * quantity;
@@ -225,6 +205,16 @@ router.post('/redeem', async (req: Request, res: Response) => {
         itemId,
         quantity,
         status: 'PENDING',
+      },
+    });
+
+    // 写入积分流水（扣除积分）
+    await prisma.pointLedger.create({
+      data: {
+        userId,
+        amount: -totalPrice,
+        type: 'SPEND',
+        description: `兑换商品：${item.name}`,
       },
     });
 

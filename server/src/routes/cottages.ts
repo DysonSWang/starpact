@@ -146,26 +146,18 @@ router.post('/decorations', async (req: Request, res: Response) => {
       return;
     }
 
-    const tasks = await prisma.task.findMany({
-      where: { userId, status: 'APPROVED' },
-      select: { rewardPoints: true },
+    // 使用 PointLedger 计算真实余额
+    const ledgers = await prisma.pointLedger.findMany({
+      where: { userId },
     });
-
-    const totalEarned = tasks.reduce((sum, task) => sum + task.rewardPoints, 0);
-
-    const redemptions = await prisma.rewardRedemption.findMany({
-      where: { userId, status: 'COMPLETED' },
-      include: { item: true },
-    });
-
-    const totalSpent = redemptions.reduce((sum, r) => sum + r.item.price * r.quantity, 0);
-    const balance = totalEarned - totalSpent;
+    const balance = ledgers.reduce((sum, l) => sum + l.amount, 0);
 
     if (balance < price) {
       res.status(400).json({ error: '积分不足' });
       return;
     }
 
+    // 创建装饰
     const decoration = await prisma.decoration.create({
       data: {
         userId,
@@ -176,6 +168,16 @@ router.post('/decorations', async (req: Request, res: Response) => {
         image: image || '',
         type: type || 'FURNITURE',
         owned: true,
+      },
+    });
+
+    // 写入积分流水（扣除积分）
+    await prisma.pointLedger.create({
+      data: {
+        userId,
+        amount: -price,
+        type: 'SPEND',
+        description: `购买装饰：${name}`,
       },
     });
 
