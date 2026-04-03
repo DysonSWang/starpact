@@ -18,20 +18,24 @@ model User {
   nickname      String?
   avatar        String?
   phone         String?
-  
+
   // 关系
   relationships1 Relationship[] @relation("User1")
   relationships2 Relationship[] @relation("User2")
-  
+
   // 任务
   tasks         Task[]
-  
+
   // 消息
   sentMessages     Message[] @relation("Sender")
   receivedMessages Message[] @relation("Receiver")
-  
+
   // 小屋
   cottage       Cottage?
+
+  // 积分流水
+  pointLedgers       PointLedger[] @relation("PointLedgerToUser")
+  pointLedgersFrom   PointLedger[] @relation("PointLedgerFromUser")
   
   // 装饰
   decorations   Decoration[]
@@ -123,6 +127,10 @@ model Task {
   // 奖励
   rewardPoints  Int      @default(0)
 
+  // 积分转赠：用谁的积分作为奖励
+  useOwnPoints   Boolean @default(false)  // 是否使用自己积分作为奖励
+  rewardPayerId  String?                  // 付款方用户 ID（如果 useOwnPoints=true）
+
   // 共同任务
   relationshipId String?  // 关联的关系 ID（如果是共同任务）
   isShared      Boolean  @default(false)  // 是否为共同任务
@@ -147,10 +155,42 @@ model Task {
   // 共同任务完成记录
   completions   TaskCompletion[]
 
+  // 积分流水关联
+  pointLedgers PointLedger[]
+
   @@map("tasks")
   @@index([userId])
   @@index([status])
   @@index([relationshipId])
+}
+
+// ========== 积分流水账本 ==========
+model PointLedger {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation("PointLedgerToUser", fields: [userId], references: [id])
+
+  amount        Int                // 变动数量（正数=增加，负数=减少）
+  type          String             // EARN(获得), SPEND(消费), TRANSFER_IN(转入), TRANSFER_OUT(转出), REFUND(退还)
+
+  // 关联业务
+  taskId        String?
+  task          Task?      @relation(fields: [taskId], references: [id])
+
+  // 转账相关
+  fromUserId    String?    // 转出方用户 ID（用于 TRANSFER_IN/OUT）
+  fromUser      User?      @relation("PointLedgerFromUser", fields: [fromUserId], references: [id])
+  toUserId      String?    // 转入方用户 ID
+
+  description   String?    // 描述
+
+  createdAt     DateTime @default(now())
+
+  @@map("point_ledger")
+  @@index([userId])
+  @@index([taskId])
+  @@index([type])
+  @@index([createdAt])
 }
 
 // ========== 任务完成记录（用于共同任务） ==========

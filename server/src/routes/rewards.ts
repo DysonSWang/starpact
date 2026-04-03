@@ -19,33 +19,15 @@ router.get('/balance', async (req: Request, res: Response) => {
   try {
     const userId = req.user!.userId;
 
-    // 查询用户总积分 (任务奖励 - 兑换消费)
-    const tasks = await prisma.task.findMany({
-      where: {
-        userId,
-        status: 'APPROVED',
-      },
-      select: {
-        rewardPoints: true,
-      },
+    // 使用 PointLedger 计算余额
+    const ledgers = await prisma.pointLedger.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
     });
 
-    const totalEarned = tasks.reduce((sum, task) => sum + task.rewardPoints, 0);
-
-    // 查询已消费的积分
-    const redemptions = await prisma.rewardRedemption.findMany({
-      where: {
-        userId,
-        status: 'COMPLETED',
-      },
-      include: {
-        item: true,
-      },
-    });
-
-    const totalSpent = redemptions.reduce((sum, redemption) => sum + redemption.item.price * redemption.quantity, 0);
-
-    const balance = totalEarned - totalSpent;
+    const balance = ledgers.reduce((sum, l) => sum + l.amount, 0);
+    const totalEarned = ledgers.filter(l => l.amount > 0).reduce((sum, l) => sum + l.amount, 0);
+    const totalSpent = Math.abs(ledgers.filter(l => l.amount < 0).reduce((sum, l) => sum + l.amount, 0));
 
     res.status(200).json({
       balance,
@@ -68,59 +50,23 @@ router.get('/history', async (req: Request, res: Response) => {
     const userId = req.user!.userId;
     const { limit = 20, offset = 0 } = req.query;
 
-    // 获取任务奖励记录
-    const tasks = await prisma.task.findMany({
-      where: {
-        userId,
-        status: 'APPROVED',
-      },
-      orderBy: { reviewedAt: 'desc' },
-      take: Number(limit),
-      skip: Number(offset),
-      select: {
-        id: true,
-        title: true,
-        rewardPoints: true,
-        reviewedAt: true,
-        type: true,
-      },
-    });
-
-    // 获取兑换记录
-    const redemptions = await prisma.rewardRedemption.findMany({
-      where: {
-        userId,
-      },
+    // 从 PointLedger 获取积分历史
+    const ledgers = await prisma.pointLedger.findMany({
+      where: { userId },
       orderBy: { createdAt: 'desc' },
       take: Number(limit),
       skip: Number(offset),
-      include: {
-        item: {
-          select: {
-            name: true,
-            price: true,
-          },
-        },
-      },
     });
 
-    // 合并历史记录
-    const history = [
-      ...tasks.map(task => ({
-        id: task.id,
-        type: 'EARN' as const,
-        amount: task.rewardPoints,
-        description: `完成任务：${task.title}`,
-        createdAt: task.reviewedAt,
-      })),
-      ...redemptions.map(redemption => ({
-        id: redemption.id,
-        type: 'SPEND' as const,
-        amount: -redemption.item.price * redemption.quantity,
-        description: `兑换：${redemption.item.name}`,
-        createdAt: redemption.createdAt,
-      })),
-    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const history = ledgers.map(ledger => ({
+      id: ledger.id,
+      type: ledger.type,
+      amount: ledger.amount,
+      description: ledger.description,
+      createdAt: ledger.createdAt,
+      fromUserId: ledger.fromUserId,
+      taskId: ledger.taskId,
+    }));
 
     res.status(200).json({
       history,

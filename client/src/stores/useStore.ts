@@ -258,6 +258,10 @@ interface Task {
   completedAt?: string;
   createdAt?: string;
   userId?: string;  // 任务创建者 ID
+  isShared?: boolean;
+  relationshipId?: string;
+  useOwnPoints?: boolean;
+  rewardPayerId?: string;
 }
 
 interface TaskState {
@@ -265,7 +269,7 @@ interface TaskState {
   loading: boolean;
   error: string | null;
   loadTasks: () => Promise<void>;
-  createTask: (title: string, description: string, type: string, rewardPoints: number, isShared?: boolean, relationshipId?: string | null) => Promise<Task>;
+  createTask: (title: string, description: string, type: string, rewardPoints: number, isShared?: boolean, relationshipId?: string | null, useOwnPoints?: boolean) => Promise<Task>;
   addTask: (task: Task) => void;
   updateTask: (id: string, updates: Partial<Task>) => void;
   deleteTask: (id: string) => void;
@@ -330,7 +334,7 @@ export const useTaskStore = create<TaskState>()(
         }
       },
 
-      createTask: async (title, description, type, rewardPoints, isShared = false, relationshipId = null) => {
+      createTask: async (title, description, type, rewardPoints, isShared = false, relationshipId = null, useOwnPoints = false) => {
         const token = localStorage.getItem('token');
         try {
           const response = await fetch(`${API_BASE_URL}/tasks`, {
@@ -346,6 +350,7 @@ export const useTaskStore = create<TaskState>()(
               rewardPoints,
               isShared,
               relationshipId,
+              useOwnPoints,
             }),
           });
 

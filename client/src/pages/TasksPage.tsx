@@ -5,7 +5,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '../components/BottomNav';
-import { useTaskStore, useAuthStore } from '../stores/useStore';
+import { useTaskStore, useAuthStore, useRelationshipStore } from '../stores/useStore';
 
 export default function TasksPage() {
   const navigate = useNavigate();
@@ -21,6 +21,7 @@ export default function TasksPage() {
   const [newTaskType, setNewTaskType] = useState('DAILY');
   const [newTaskReward, setNewTaskReward] = useState(10);
   const [newTaskIsShared, setNewTaskIsShared] = useState(false);
+  const [newTaskUseOwnPoints, setNewTaskUseOwnPoints] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // 加载任务
@@ -76,7 +77,8 @@ export default function TasksPage() {
         newTaskType,
         newTaskReward,
         newTaskIsShared,
-        newTaskIsShared ? relationship?.id : null
+        newTaskIsShared ? relationship?.id : null,
+        newTaskUseOwnPoints
       );
       // 手动添加到 store（因为 createTask 只返回任务数据）
       const currentState = useTaskStore.getState();
@@ -85,6 +87,8 @@ export default function TasksPage() {
         status: 'PENDING',
         isShared: task.isShared,
         relationshipId: task.relationshipId,
+        useOwnPoints: task.useOwnPoints,
+        rewardPayerId: task.rewardPayerId,
       });
       setShowCreateModal(false);
       setNewTaskTitle('');
@@ -92,6 +96,7 @@ export default function TasksPage() {
       setNewTaskType('DAILY');
       setNewTaskReward(10);
       setNewTaskIsShared(false);
+      setNewTaskUseOwnPoints(false);
     } catch (error: any) {
       alert('创建任务失败：' + (error.message || '请稍后重试'));
     } finally {
@@ -110,6 +115,7 @@ export default function TasksPage() {
     setNewTaskType('DAILY');
     setNewTaskReward(10);
     setNewTaskIsShared(false);
+    setNewTaskUseOwnPoints(false);
   };
 
   return (
@@ -306,6 +312,17 @@ export default function TasksPage() {
                   </label>
                 </div>
               )}
+
+              <div className="form-group">
+                <label className="form-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={newTaskUseOwnPoints}
+                    onChange={(e) => setNewTaskUseOwnPoints(e.target.checked)}
+                  />
+                  <span>用自己的积分作为奖励（完成后从你的账户扣除）</span>
+                </label>
+              </div>
             </div>
 
             <div className="modal-footer">

@@ -18,7 +18,7 @@ router.use(authMiddleware);
 router.post('/', async (req: Request, res: Response) => {
   try {
     const userId = req.user!.userId;
-    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig, relationshipId, isShared = false } = req.body;
+    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig, relationshipId, isShared = false, useOwnPoints = false } = req.body;
 
     // 验证必填字段
     if (!title || title.trim().length === 0) {
@@ -42,6 +42,9 @@ router.post('/', async (req: Request, res: Response) => {
       }
     }
 
+    // 如果 useOwnPoints=true，payerId 就是创建者自己
+    const payerId = useOwnPoints ? userId : null;
+
     // 创建任务
     const task = await prisma.task.create({
       data: {
@@ -55,6 +58,8 @@ router.post('/', async (req: Request, res: Response) => {
         repeatConfig,
         relationshipId: isShared ? relationshipId : null,
         isShared,
+        useOwnPoints,
+        rewardPayerId: payerId,
       },
     });
 
@@ -70,6 +75,8 @@ router.post('/', async (req: Request, res: Response) => {
         repeatType: task.repeatType,
         isShared: task.isShared,
         relationshipId: task.relationshipId,
+        useOwnPoints: task.useOwnPoints,
+        rewardPayerId: task.rewardPayerId,
         createdAt: task.createdAt,
       },
     });
@@ -390,6 +397,7 @@ router.post('/:id/review', async (req: Request, res: Response) => {
 
     const task = await prisma.task.findUnique({
       where: { id },
+      include: { completions: true },
     });
 
     if (!task) {
@@ -401,6 +409,56 @@ router.post('/:id/review', async (req: Request, res: Response) => {
     if (task.status !== 'COMPLETED') {
       res.status(400).json({ error: '任务未完成，无法审核' });
       return;
+    }
+
+    // 确定完成者：共同任务下是最后完成的人，非共同任务就是创建者
+    let completerId = task.userId;
+    if (task.isShared && task.completions.length > 0) {
+      // 共同任务：completerId 是完成记录中的用户
+      completerId = task.completions[task.completions.length - 1].userId;
+    }
+
+    // 审核通过：处理积分变动
+    if (approved) {
+      if (task.useOwnPoints && task.rewardPayerId) {
+        // ===== 用自己的积分奖励对方 =====
+        // 从付款方扣积分（TRANSFER_OUT）
+        await prisma.pointLedger.create({
+          data: {
+            userId: task.rewardPayerId,
+            amount: -task.rewardPoints,
+            type: 'TRANSFER_OUT',
+            taskId: task.id,
+            fromUserId: task.rewardPayerId,
+            toUserId: completerId,
+            description: `任务奖励转出：${task.title}`,
+          },
+        });
+
+        // 给完成者加积分（TRANSFER_IN）
+        await prisma.pointLedger.create({
+          data: {
+            userId: completerId,
+            amount: task.rewardPoints,
+            type: 'TRANSFER_IN',
+            taskId: task.id,
+            fromUserId: task.rewardPayerId,
+            toUserId: completerId,
+            description: `完成任务获得奖励：${task.title}`,
+          },
+        });
+      } else {
+        // ===== 系统奖励：任务创建者获得积分 =====
+        await prisma.pointLedger.create({
+          data: {
+            userId: task.userId,
+            amount: task.rewardPoints,
+            type: 'EARN',
+            taskId: task.id,
+            description: `完成任务获得奖励：${task.title}`,
+          },
+        });
+      }
     }
 
     // 更新任务状态
