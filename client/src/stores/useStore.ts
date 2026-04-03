@@ -274,7 +274,7 @@ interface TaskState {
   updateTask: (id: string, updates: Partial<Task>) => void;
   deleteTask: (id: string) => void;
   completeTask: (id: string) => Promise<void>;
-  reviewTask: (id: string, approved: boolean, comment?: string) => Promise<void>;
+  reviewTask: (id: string, approved: boolean, comment?: string) => Promise<{ actualRewardPoints: number; originalRewardPoints: number }>;
 }
 
 export const useTaskStore = create<TaskState>()(
@@ -445,6 +445,11 @@ export const useTaskStore = create<TaskState>()(
                 : task
             ),
           }));
+          // 返回奖励信息
+          return {
+            actualRewardPoints: data.actualRewardPoints,
+            originalRewardPoints: data.originalRewardPoints,
+          };
         } catch (error: any) {
           set({ error: error.message || '审核任务失败' });
           throw error;

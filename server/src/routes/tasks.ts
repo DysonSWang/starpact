@@ -419,14 +419,19 @@ router.post('/:id/review', async (req: Request, res: Response) => {
     }
 
     // 审核通过：处理积分变动
+    let actualRewardPoints = task.rewardPoints;
     if (approved) {
+      // 随机奖励1-100%
+      const randomMultiplier = Math.random(); // 0.0 ~ 1.0
+      actualRewardPoints = Math.floor(task.rewardPoints * randomMultiplier);
+
       if (task.useOwnPoints && task.rewardPayerId) {
         // ===== 用自己的积分奖励对方 =====
         // 从付款方扣积分（TRANSFER_OUT）
         await prisma.pointLedger.create({
           data: {
             userId: task.rewardPayerId,
-            amount: -task.rewardPoints,
+            amount: -actualRewardPoints,
             type: 'TRANSFER_OUT',
             taskId: task.id,
             fromUserId: task.rewardPayerId,
@@ -439,7 +444,7 @@ router.post('/:id/review', async (req: Request, res: Response) => {
         await prisma.pointLedger.create({
           data: {
             userId: completerId,
-            amount: task.rewardPoints,
+            amount: actualRewardPoints,
             type: 'TRANSFER_IN',
             taskId: task.id,
             fromUserId: task.rewardPayerId,
@@ -452,7 +457,7 @@ router.post('/:id/review', async (req: Request, res: Response) => {
         await prisma.pointLedger.create({
           data: {
             userId: task.userId,
-            amount: task.rewardPoints,
+            amount: actualRewardPoints,
             type: 'EARN',
             taskId: task.id,
             description: `完成任务获得奖励：${task.title}`,
@@ -481,6 +486,8 @@ router.post('/:id/review', async (req: Request, res: Response) => {
         reviewComment: updatedTask.reviewComment,
         reviewedAt: updatedTask.reviewedAt,
       },
+      actualRewardPoints,  // 实际发放的积分（随机1-100%）
+      originalRewardPoints: task.rewardPoints,  // 原始任务积分
     });
   } catch (error) {
     console.error('审核任务失败:', error);

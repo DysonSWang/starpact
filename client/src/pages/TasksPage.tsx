@@ -52,12 +52,23 @@ export default function TasksPage() {
     }
   };
 
+  const [reviewResult, setReviewResult] = useState<{actual: number; original: number; approved: boolean} | null>(null);
+
   const handleReview = async (approved: boolean) => {
     if (!reviewingTaskId) return;
     try {
-      await reviewTask(reviewingTaskId, approved, reviewComment);
+      const result = await reviewTask(reviewingTaskId, approved, reviewComment);
       setReviewingTaskId(null);
       setReviewComment('');
+      // 显示奖励结果
+      if (result && result.actualRewardPoints !== undefined) {
+        setReviewResult({
+          actual: result.actualRewardPoints,
+          original: result.originalRewardPoints,
+          approved
+        });
+        setTimeout(() => setReviewResult(null), 3000);
+      }
     } catch (error) {
       console.error('审核任务失败:', error);
     }
@@ -378,6 +389,26 @@ export default function TasksPage() {
                 通过 ✓
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 审核结果提示 */}
+      {reviewResult && (
+        <div className={`reward-toast ${reviewResult.approved ? 'reward-toast-success' : 'reward-toast-rejected'}`}>
+          <div className="reward-toast-icon">{reviewResult.approved ? '🎉' : '😢'}</div>
+          <div className="reward-toast-content">
+            <div className="reward-toast-title">
+              {reviewResult.approved ? '审核通过' : '审核拒绝'}
+            </div>
+            {reviewResult.approved && (
+              <div className="reward-toast-points">
+                实际获得: <strong>{reviewResult.actual}</strong> / {reviewResult.original} 积分
+                {reviewResult.actual < reviewResult.original && (
+                  <span className="reward-toast-random"> (随机 {Math.round(reviewResult.actual / reviewResult.original * 100)}%)</span>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
