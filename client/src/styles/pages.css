@@ -467,6 +467,10 @@
   font-weight: 600;
 }
 
+.shared-badge {
+  margin-left: var(--spacing-xs);
+}
+
 .task-type-daily {
   background: rgba(59, 130, 246, 0.2);
   color: #60a5fa;
@@ -525,6 +529,19 @@
 .btn-small {
   padding: var(--spacing-xs) var(--spacing-md);
   font-size: 13px;
+}
+
+/* 审核样式 */
+.review-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.review-prompt {
+  color: var(--text-secondary);
+  font-size: 15px;
+  margin-bottom: var(--spacing-md);
+  text-align: center;
 }
 
 /* 空状态 */
@@ -865,6 +882,21 @@
   font-weight: 600;
   margin-bottom: var(--spacing-xs);
   color: var(--text-primary);
+}
+
+.form-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.form-checkbox input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary-color);
 }
 
 .form-input,

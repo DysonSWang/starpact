@@ -10,13 +10,17 @@ import { useTaskStore, useAuthStore } from '../stores/useStore';
 export default function TasksPage() {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { tasks, loading, error, loadTasks, completeTask, createTask } = useTaskStore();
-  const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const { relationship } = useRelationshipStore();
+  const { tasks, loading, error, loadTasks, completeTask, createTask, reviewTask } = useTaskStore();
+  const [filter, setFilter] = useState<'all' | 'pending' | 'completed' | 'reviewing' | 'shared'>('all');
+  const [reviewingTaskId, setReviewingTaskId] = useState<string | null>(null);
+  const [reviewComment, setReviewComment] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskDescription, setNewTaskDescription] = useState('');
   const [newTaskType, setNewTaskType] = useState('DAILY');
   const [newTaskReward, setNewTaskReward] = useState(10);
+  const [newTaskIsShared, setNewTaskIsShared] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // 加载任务
@@ -34,6 +38,8 @@ export default function TasksPage() {
   const filteredTasks = tasks.filter(task => {
     if (filter === 'pending') return task.status === 'PENDING';
     if (filter === 'completed') return task.status === 'COMPLETED' || task.status === 'APPROVED';
+    if (filter === 'reviewing') return task.status === 'COMPLETED';  // 待审核的任务
+    if (filter === 'shared') return task.isShared;  // 共同任务
     return true;
   });
 
@@ -45,6 +51,17 @@ export default function TasksPage() {
     }
   };
 
+  const handleReview = async (approved: boolean) => {
+    if (!reviewingTaskId) return;
+    try {
+      await reviewTask(reviewingTaskId, approved, reviewComment);
+      setReviewingTaskId(null);
+      setReviewComment('');
+    } catch (error) {
+      console.error('审核任务失败:', error);
+    }
+  };
+
   const handleCreateTask = async () => {
     if (!newTaskTitle.trim()) {
       alert('任务标题不能为空');
@@ -53,18 +70,28 @@ export default function TasksPage() {
 
     setCreating(true);
     try {
-      const task = await createTask(newTaskTitle, newTaskDescription, newTaskType, newTaskReward);
+      const task = await createTask(
+        newTaskTitle,
+        newTaskDescription,
+        newTaskType,
+        newTaskReward,
+        newTaskIsShared,
+        newTaskIsShared ? relationship?.id : null
+      );
       // 手动添加到 store（因为 createTask 只返回任务数据）
       const currentState = useTaskStore.getState();
       currentState.addTask({
         ...task,
         status: 'PENDING',
+        isShared: task.isShared,
+        relationshipId: task.relationshipId,
       });
       setShowCreateModal(false);
       setNewTaskTitle('');
       setNewTaskDescription('');
       setNewTaskType('DAILY');
       setNewTaskReward(10);
+      setNewTaskIsShared(false);
     } catch (error: any) {
       alert('创建任务失败：' + (error.message || '请稍后重试'));
     } finally {
@@ -82,6 +109,7 @@ export default function TasksPage() {
     setNewTaskDescription('');
     setNewTaskType('DAILY');
     setNewTaskReward(10);
+    setNewTaskIsShared(false);
   };
 
   return (
@@ -98,23 +126,35 @@ export default function TasksPage() {
 
       {/* 筛选器 */}
       <div className="filter-bar glass-card">
-        <button 
+        <button
           className={`filter-chip ${filter === 'all' ? 'active' : ''}`}
           onClick={() => setFilter('all')}
         >
           全部
         </button>
-        <button 
+        <button
           className={`filter-chip ${filter === 'pending' ? 'active' : ''}`}
           onClick={() => setFilter('pending')}
         >
           进行中
         </button>
-        <button 
+        <button
           className={`filter-chip ${filter === 'completed' ? 'active' : ''}`}
           onClick={() => setFilter('completed')}
         >
           已完成
+        </button>
+        <button
+          className={`filter-chip ${filter === 'reviewing' ? 'active' : ''}`}
+          onClick={() => setFilter('reviewing')}
+        >
+          待审核
+        </button>
+        <button
+          className={`filter-chip ${filter === 'shared' ? 'active' : ''}`}
+          onClick={() => setFilter('shared')}
+        >
+          共同任务
         </button>
       </div>
 
@@ -147,6 +187,7 @@ export default function TasksPage() {
                   {task.type === 'WEEKLY' && '📆'}
                   {task.type === 'CHALLENGE' && '🏆'}
                   {' '}{task.type}
+                  {task.isShared && <span className="shared-badge">👥</span>}
                 </span>
                 <span className={`task-status-badge task-status-${task.status.toLowerCase()}`}>
                   {task.status === 'PENDING' && '⏳'}
@@ -163,14 +204,28 @@ export default function TasksPage() {
                 <span className="task-reward">
                   💎 {task.rewardPoints} 积分
                 </span>
-                
+
                 {task.status === 'PENDING' && (
-                  <button 
+                  <button
                     className="btn-small btn-primary"
                     onClick={() => handleComplete(task.id)}
                   >
                     完成 ✓
                   </button>
+                )}
+
+                {filter === 'reviewing' && task.status === 'COMPLETED' && (
+                  <div className="review-actions">
+                    <button
+                      className="btn-small btn-primary"
+                      onClick={() => {
+                        setReviewingTaskId(task.id);
+                        setReviewComment('');
+                      }}
+                    >
+                      审核
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
@@ -238,6 +293,19 @@ export default function TasksPage() {
                   max={1000}
                 />
               </div>
+
+              {relationship && (
+                <div className="form-group">
+                  <label className="form-checkbox">
+                    <input
+                      type="checkbox"
+                      checked={newTaskIsShared}
+                      onChange={(e) => setNewTaskIsShared(e.target.checked)}
+                    />
+                    <span>设为共同任务（双方可见可完成）</span>
+                  </label>
+                </div>
+              )}
             </div>
 
             <div className="modal-footer">
@@ -250,6 +318,47 @@ export default function TasksPage() {
                 disabled={creating || !newTaskTitle.trim()}
               >
                 {creating ? '创建中...' : '创建任务'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 审核任务模态框 */}
+      {reviewingTaskId && (
+        <div className="modal-overlay" onClick={() => setReviewingTaskId(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2 className="modal-title">审核任务</h2>
+              <button className="modal-close" onClick={() => setReviewingTaskId(null)}>✕</button>
+            </div>
+
+            <div className="modal-body">
+              <p className="review-prompt">确认伴侣完成的任务？</p>
+              <div className="form-group">
+                <label className="form-label">备注（选填）</label>
+                <textarea
+                  className="form-textarea"
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="写点鼓励的话吧..."
+                  rows={3}
+                />
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                className="btn-secondary"
+                onClick={() => handleReview(false)}
+              >
+                拒绝 ✕
+              </button>
+              <button
+                className="btn-primary"
+                onClick={() => handleReview(true)}
+              >
+                通过 ✓
               </button>
             </div>
           </div>

@@ -257,6 +257,7 @@ interface Task {
   dueDate?: string;
   completedAt?: string;
   createdAt?: string;
+  userId?: string;  // 任务创建者 ID
 }
 
 interface TaskState {
@@ -264,11 +265,12 @@ interface TaskState {
   loading: boolean;
   error: string | null;
   loadTasks: () => Promise<void>;
-  createTask: (title: string, description: string, type: string, rewardPoints: number) => Promise<Task>;
+  createTask: (title: string, description: string, type: string, rewardPoints: number, isShared?: boolean, relationshipId?: string | null) => Promise<Task>;
   addTask: (task: Task) => void;
   updateTask: (id: string, updates: Partial<Task>) => void;
   deleteTask: (id: string) => void;
   completeTask: (id: string) => Promise<void>;
+  reviewTask: (id: string, approved: boolean, comment?: string) => Promise<void>;
 }
 
 export const useTaskStore = create<TaskState>()(
@@ -328,7 +330,7 @@ export const useTaskStore = create<TaskState>()(
         }
       },
 
-      createTask: async (title, description, type, rewardPoints) => {
+      createTask: async (title, description, type, rewardPoints, isShared = false, relationshipId = null) => {
         const token = localStorage.getItem('token');
         try {
           const response = await fetch(`${API_BASE_URL}/tasks`, {
@@ -342,6 +344,8 @@ export const useTaskStore = create<TaskState>()(
               description,
               type,
               rewardPoints,
+              isShared,
+              relationshipId,
             }),
           });
 
@@ -384,23 +388,60 @@ export const useTaskStore = create<TaskState>()(
               'Authorization': `Bearer ${token}`,
             },
           });
-          
+
           if (!response.ok) {
             const error = await response.json();
             throw new Error(error.error || '完成任务失败');
           }
-          
+
           const data = await response.json();
           // 更新本地状态
           set((state) => ({
             tasks: state.tasks.map((task) =>
-              task.id === id 
-                ? { ...task, status: 'COMPLETED', completedAt: data.task.completedAt } 
+              task.id === id
+                ? { ...task, status: 'COMPLETED', completedAt: data.task.completedAt }
                 : task
             ),
           }));
         } catch (error: any) {
           set({ error: error.message || '完成任务失败' });
+          throw error;
+        }
+      },
+
+      reviewTask: async (id: string, approved: boolean, comment?: string) => {
+        const token = localStorage.getItem('token');
+        try {
+          const response = await fetch(`${API_BASE_URL}/tasks/${id}/review`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({ approved, comment }),
+          });
+
+          if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || '审核任务失败');
+          }
+
+          const data = await response.json();
+          // 更新本地状态
+          set((state) => ({
+            tasks: state.tasks.map((task) =>
+              task.id === id
+                ? {
+                    ...task,
+                    status: data.task.status,
+                    reviewStatus: data.task.reviewStatus,
+                    reviewComment: data.task.reviewComment,
+                  }
+                : task
+            ),
+          }));
+        } catch (error: any) {
+          set({ error: error.message || '审核任务失败' });
           throw error;
         }
       },

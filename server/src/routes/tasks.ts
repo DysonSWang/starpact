@@ -18,12 +18,28 @@ router.use(authMiddleware);
 router.post('/', async (req: Request, res: Response) => {
   try {
     const userId = req.user!.userId;
-    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig } = req.body;
+    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig, relationshipId, isShared = false } = req.body;
 
     // 验证必填字段
     if (!title || title.trim().length === 0) {
       res.status(400).json({ error: '任务标题不能为空' });
       return;
+    }
+
+    // 如果是共同任务，验证关系是否存在
+    if (isShared && relationshipId) {
+      const relationship = await prisma.relationship.findFirst({
+        where: {
+          id: relationshipId,
+          status: 'ACCEPTED',
+          OR: [{ user1Id: userId }, { user2Id: userId }],
+        },
+      });
+
+      if (!relationship) {
+        res.status(400).json({ error: '无效的关系或尚未绑定' });
+        return;
+      }
     }
 
     // 创建任务
@@ -37,6 +53,8 @@ router.post('/', async (req: Request, res: Response) => {
         dueDate: dueDate ? new Date(dueDate) : null,
         repeatType,
         repeatConfig,
+        relationshipId: isShared ? relationshipId : null,
+        isShared,
       },
     });
 
@@ -50,6 +68,8 @@ router.post('/', async (req: Request, res: Response) => {
         rewardPoints: task.rewardPoints,
         dueDate: task.dueDate,
         repeatType: task.repeatType,
+        isShared: task.isShared,
+        relationshipId: task.relationshipId,
         createdAt: task.createdAt,
       },
     });
@@ -69,13 +89,27 @@ router.get('/', async (req: Request, res: Response) => {
     const userId = req.user!.userId;
     const { status, type, limit = 50 } = req.query;
 
-    // 构建查询条件
-    const where: any = { userId };
-    
+    // 查找用户的关系
+    const relationship = await prisma.relationship.findFirst({
+      where: {
+        status: 'ACCEPTED',
+        OR: [{ user1Id: userId }, { user2Id: userId }],
+      },
+    });
+
+    // 构建查询条件：自己的任务 + 共同任务
+    const where: any = {
+      OR: [
+        { userId },  // 我的任务
+        // 共同任务（如果存在关系）
+        ...(relationship ? [{ relationshipId: relationship.id, isShared: true }] : []),
+      ],
+    };
+
     if (status) {
       where.status = status;
     }
-    
+
     if (type) {
       where.type = type;
     }
@@ -85,6 +119,9 @@ router.get('/', async (req: Request, res: Response) => {
       where,
       orderBy: { createdAt: 'desc' },
       take: Number(limit),
+      include: {
+        completions: true,  // 包含完成记录
+      },
     });
 
     res.status(200).json({
@@ -97,8 +134,11 @@ router.get('/', async (req: Request, res: Response) => {
         rewardPoints: task.rewardPoints,
         dueDate: task.dueDate,
         repeatType: task.repeatType,
+        isShared: task.isShared,
+        relationshipId: task.relationshipId,
         completedAt: task.completedAt,
         createdAt: task.createdAt,
+        completions: task.completions.map(c => ({ userId: c.userId, completedAt: c.completedAt })),
       })),
     });
   } catch (error) {
@@ -219,10 +259,9 @@ router.post('/:id/complete', async (req: Request, res: Response) => {
   try {
     const userId = req.user!.userId;
     const { id } = req.params;
-    const { notes } = req.body;
-
     const task = await prisma.task.findUnique({
       where: { id },
+      include: { completions: true },
     });
 
     if (!task) {
@@ -230,8 +269,21 @@ router.post('/:id/complete', async (req: Request, res: Response) => {
       return;
     }
 
-    // 检查权限
-    if (task.userId !== userId) {
+    // 检查权限：如果是共同任务，关系中的任何人都可以完成
+    if (task.isShared && task.relationshipId) {
+      const relationship = await prisma.relationship.findFirst({
+        where: {
+          id: task.relationshipId,
+          status: 'ACCEPTED',
+          OR: [{ user1Id: userId }, { user2Id: userId }],
+        },
+      });
+
+      if (!relationship) {
+        res.status(403).json({ error: '只有关系中的成员才能完成此任务' });
+        return;
+      }
+    } else if (task.userId !== userId) {
       res.status(403).json({ error: '无权完成此任务' });
       return;
     }
@@ -242,22 +294,83 @@ router.post('/:id/complete', async (req: Request, res: Response) => {
       return;
     }
 
-    // 更新任务状态
-    const updatedTask = await prisma.task.update({
-      where: { id },
-      data: {
-        status: 'COMPLETED',
-        completedAt: new Date(),
-      },
-    });
+    // 检查是否已经完成过（对于共同任务）
+    const existingCompletion = task.completions.find(c => c.userId === userId);
+    if (existingCompletion) {
+      res.status(400).json({ error: '你已经完成过此任务' });
+      return;
+    }
 
-    res.status(200).json({
-      task: {
-        id: updatedTask.id,
-        status: updatedTask.status,
-        completedAt: updatedTask.completedAt,
-      },
-    });
+    // 如果是共同任务，记录完成
+    if (task.isShared) {
+      await prisma.taskCompletion.create({
+        data: {
+          taskId: id,
+          userId,
+        },
+      });
+
+      // 重新查询检查是否双方都完成了
+      const updatedTask = await prisma.task.findUnique({
+        where: { id },
+        include: { completions: true },
+      });
+
+      // 查找关系中的另一方
+      const relationship = task.relationshipId
+        ? await prisma.relationship.findFirst({
+            where: {
+              id: task.relationshipId,
+              status: 'ACCEPTED',
+            },
+          })
+        : null;
+
+      const partnerId = relationship?.user1Id === userId ? relationship?.user2Id : relationship?.user1Id;
+      const partnerCompleted = updatedTask?.completions.some(c => c.userId === partnerId);
+
+      // 只有双方都完成了，状态才变为 COMPLETED
+      if (partnerCompleted) {
+        await prisma.task.update({
+          where: { id },
+          data: {
+            status: 'COMPLETED',
+            completedAt: new Date(),
+          },
+        });
+      }
+
+      const finalTask = await prisma.task.findUnique({
+        where: { id },
+        include: { completions: true },
+      });
+
+      res.status(200).json({
+        task: {
+          id: finalTask!.id,
+          status: finalTask!.status,
+          completedAt: finalTask!.completedAt,
+          completions: finalTask!.completions.map(c => ({ userId: c.userId, completedAt: c.completedAt })),
+        },
+      });
+    } else {
+      // 非共同任务，直接完成
+      const updatedTask = await prisma.task.update({
+        where: { id },
+        data: {
+          status: 'COMPLETED',
+          completedAt: new Date(),
+        },
+      });
+
+      res.status(200).json({
+        task: {
+          id: updatedTask.id,
+          status: updatedTask.status,
+          completedAt: updatedTask.completedAt,
+        },
+      });
+    }
   } catch (error) {
     console.error('完成任务失败:', error);
     res.status(500).json({

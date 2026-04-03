@@ -114,35 +114,57 @@ model Task {
   id            String   @id @default(uuid())
   user          User     @relation(fields: [userId], references: [id])
   userId        String
-  
+
   title         String
   description   String
   type          String   @default("DAILY")  // DAILY, WEEKLY, CHALLENGE, CUSTOM
   status        String   @default("PENDING")  // PENDING, IN_PROGRESS, COMPLETED, etc.
-  
+
   // 奖励
   rewardPoints  Int      @default(0)
-  
+
+  // 共同任务
+  relationshipId String?  // 关联的关系 ID（如果是共同任务）
+  isShared      Boolean  @default(false)  // 是否为共同任务
+
   // 重复设置
   repeatType    String?  // DAILY, WEEKLY, MONTHLY, CUSTOM
   repeatConfig  String?  // JSON
-  
+
   // 时间
   dueDate       DateTime?
   completedAt   DateTime?
-  
+
   // 审核
   reviewedBy    String?
   reviewedAt    DateTime?
   reviewStatus  String?  // PENDING, APPROVED, REJECTED
   reviewComment String?
-  
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  // 共同任务完成记录
+  completions   TaskCompletion[]
 
   @@map("tasks")
   @@index([userId])
   @@index([status])
+  @@index([relationshipId])
+}
+
+// ========== 任务完成记录（用于共同任务） ==========
+model TaskCompletion {
+  id          String   @id @default(uuid())
+  task        Task     @relation(fields: [taskId], references: [id])
+  taskId      String
+  userId      String   // 完成任务的伴侣 ID
+
+  completedAt DateTime @default(now())
+
+  @@map("task_completions")
+  @@unique([taskId, userId])  // 每个用户只能完成一次
+  @@index([taskId])
 }
 
 // ========== 奖励系统 ==========

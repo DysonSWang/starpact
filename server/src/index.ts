@@ -90,6 +90,10 @@ app.use('/api/cottages', cottageRoutes);
 // 注册上传路由
 app.use('/api/upload', uploadRoutes);
 
+// 启动定时任务调度器
+import { startRecurringTaskScheduler } from './jobs/resetRecurringTasks';
+startRecurringTaskScheduler();
+
 // Socket.io 配置
 const io = new Server(httpServer, {
   cors: {
