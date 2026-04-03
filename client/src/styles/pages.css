@@ -25,7 +25,7 @@
 .app-name {
   font-size: 36px;
   font-weight: 800;
-  background: var(--primary-gradient);
+  background: var(--primary-color);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -170,6 +170,8 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
   z-index: 100;
 }
 
@@ -183,7 +185,7 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-full);
-  background: #667eea;
+  background: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -250,7 +252,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-full);
-  background: #667eea;
+  background: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -403,7 +405,7 @@
 }
 
 .btn-icon-btn {
-  background: var(--primary-gradient);
+  background: var(--primary-color);
   border: none;
   border-radius: var(--radius-full);
   width: 40px;
@@ -434,7 +436,7 @@
 }
 
 .filter-chip.active {
-  background: var(--primary-gradient);
+  background: var(--primary-color);
   border-color: transparent;
   color: white;
 }
@@ -588,7 +590,7 @@
 }
 
 .tab-btn.active {
-  background: #667eea;
+  background: var(--primary-color);
   border-color: transparent;
   color: white;
 }
@@ -681,7 +683,7 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: #667eea;
+  background: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -695,7 +697,7 @@
   font-weight: 700;
   text-align: center;
   margin-bottom: var(--spacing-xs);
-  background: var(--primary-gradient);
+  background: var(--primary-color);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1027,7 +1029,7 @@
 }
 
 .tab-btn.active {
-  background: #667eea;
+  background: var(--primary-color);
   border-color: transparent;
   color: white;
   font-weight: 600;

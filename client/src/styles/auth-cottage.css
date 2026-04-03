@@ -23,23 +23,23 @@
 .auth-logo-icon {
   font-size: 80px;
   display: block;
-  filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.6));
+  filter: drop-shadow(0 0 30px rgba(225, 29, 72, 0.6));
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
 @keyframes pulse-glow {
   0%, 100% {
-    filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.6));
+    filter: drop-shadow(0 0 30px rgba(225, 29, 72, 0.6));
   }
   50% {
-    filter: drop-shadow(0 0 50px rgba(102, 126, 234, 0.8));
+    filter: drop-shadow(0 0 50px rgba(225, 29, 72, 0.8));
   }
 }
 
 .auth-title {
   font-size: 42px;
   font-weight: 800;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%, #ec4899 100%);
+  background: linear-gradient(135deg, #E11D48 0%, #FB7185 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -276,7 +276,7 @@
 }
 
 .tab-btn-modern.active {
-  background: var(--primary-gradient);
+  background: var(--primary-color);
   color: white;
   box-shadow: var(--shadow-md);
 }
@@ -530,7 +530,7 @@
 .btn-buy {
   width: 100%;
   padding: var(--spacing-xs) var(--spacing-sm);
-  background: var(--primary-gradient);
+  background: var(--primary-color);
   color: white;
   border: none;
   border-radius: var(--radius-md);
