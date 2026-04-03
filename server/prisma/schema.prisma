@@ -51,7 +51,11 @@ model User {
   
   // 兑换记录
   rewardRedemptions RewardRedemption[]
-  
+
+  // 登录签到
+  lastLoginAt      DateTime?
+  consecutiveLogins Int       @default(0)
+
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

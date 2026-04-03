@@ -117,6 +117,66 @@ router.post('/login', async (req: Request, res: Response) => {
       return;
     }
 
+    // 检查是否今日已签到
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayEnd = new Date(todayStart.getTime() + 24 * 60 * 60 * 1000);
+    const lastLogin = user.lastLoginAt ? new Date(user.lastLoginAt) : null;
+
+    let loginReward = null;
+    let newConsecutiveLogins = user.consecutiveLogins;
+
+    // 判断是否需要发放登录奖励
+    const needReward = !lastLogin || lastLogin < todayStart;
+
+    if (needReward) {
+      // 更新连续登录天数
+      const yesterdayStart = new Date(todayStart.getTime() - 24 * 60 * 60 * 1000);
+      const wasYesterday = lastLogin && lastLogin >= yesterdayStart && lastLogin < todayStart;
+
+      if (wasYesterday) {
+        // 昨天已签到，连续登录+1
+        newConsecutiveLogins = user.consecutiveLogins + 1;
+      } else if (!lastLogin) {
+        // 首次登录
+        newConsecutiveLogins = 1;
+      } else {
+        // 中断了，重新计算
+        newConsecutiveLogins = 1;
+      }
+
+      // 计算奖励积分（连续登录天数越多，奖励越多，上限50）
+      const basePoints = 5;
+      const bonusPerDay = 2;
+      const maxBonus = 50;
+      const rewardPoints = Math.min(basePoints + (newConsecutiveLogins - 1) * bonusPerDay, maxBonus);
+
+      // 写入积分流水
+      await prisma.pointLedger.create({
+        data: {
+          userId: user.id,
+          amount: rewardPoints,
+          type: 'LOGIN',
+          description: `登录奖励：连续签到${newConsecutiveLogins}天`,
+        },
+      });
+
+      // 更新用户登录信息
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          lastLoginAt: now,
+          consecutiveLogins: newConsecutiveLogins,
+        },
+      });
+
+      loginReward = {
+        points: rewardPoints,
+        consecutiveLogins: newConsecutiveLogins,
+        isFirst: !lastLogin,
+      };
+    }
+
     // 生成 token
     const token = generateToken({
       userId: user.id,
@@ -136,6 +196,7 @@ router.post('/login', async (req: Request, res: Response) => {
     res.status(200).json({
       user: userResponse,
       token,
+      loginReward,  // 有值表示今日获得了签到奖励
     });
   } catch (error) {
     if (error instanceof Error && error.name === 'ZodError') {

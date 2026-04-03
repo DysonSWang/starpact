@@ -1297,3 +1297,108 @@
     transform: translateX(-50%) translateY(0);
   }
 }
+
+/* 登录奖励弹窗 */
+.login-reward-modal {
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.login-reward-modal .reward-header {
+  margin-bottom: var(--spacing-lg);
+}
+
+.login-reward-modal .reward-icon {
+  font-size: 64px;
+  margin-bottom: var(--spacing-md);
+  animation: bounce 1s ease infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.login-reward-modal .reward-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.login-reward-modal .reward-content {
+  margin: var(--spacing-xl) 0;
+}
+
+.login-reward-modal .reward-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.login-reward-modal .points-value {
+  font-size: 56px;
+  font-weight: 700;
+  color: #fbbf24;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(251, 191, 36, 0.3);
+}
+
+.login-reward-modal .points-label {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.login-reward-modal .streak-info {
+  margin: var(--spacing-lg) 0;
+}
+
+.login-reward-modal .streak-flames {
+  font-size: 28px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.login-reward-modal .flame {
+  display: inline-block;
+  animation: flicker 0.5s ease infinite alternate;
+}
+
+.login-reward-modal .flame:nth-child(2n) {
+  animation-delay: 0.1s;
+}
+
+.login-reward-modal .flame:nth-child(3n) {
+  animation-delay: 0.2s;
+}
+
+@keyframes flicker {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.1); opacity: 0.8; }
+}
+
+.login-reward-modal .streak-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.login-reward-modal .welcome-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.login-reward-modal .reward-tips {
+  background: rgba(139, 92, 246, 0.1);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+.login-reward-modal .reward-tips p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 4px 0;
+  text-align: left;
+}

@@ -16,7 +16,7 @@ interface User {
 interface AuthState {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (username: string, password: string) => Promise<{ user: User; token: string; loginReward?: { points: number; consecutiveLogins: number; isFirst: boolean } }>;
   register: (email: string, password: string, nickname: string) => Promise<void>;
   logout: () => void;
   updateUser: (user: Partial<User>) => void;
@@ -45,6 +45,8 @@ export const useAuthStore = create<AuthState>()(
         const data = await response.json();
         set({ user: data.user, token: data.token });
         localStorage.setItem('token', data.token);
+        // 返回登录奖励信息
+        return data;
       },
       
       register: async (email, password, nickname) => {

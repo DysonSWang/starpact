@@ -7,16 +7,23 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/useStore';
 
+interface LoginReward {
+  points: number;
+  consecutiveLogins: number;
+  isFirst: boolean;
+}
+
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login } = useAuthStore();
-  
+  const { login: authLogin } = useAuthStore();
+
   const [formData, setFormData] = useState({
     username: '',
     password: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [loginReward, setLoginReward] = useState<LoginReward | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,13 +31,23 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(formData.username, formData.password);
-      navigate('/chat');
+      const result = await authLogin(formData.username, formData.password);
+      // 如果有登录奖励，显示弹窗
+      if (result && result.loginReward) {
+        setLoginReward(result.loginReward);
+      } else {
+        navigate('/chat');
+      }
     } catch (err: any) {
       setError(err.message || '登录失败，请重试');
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRewardClose = () => {
+    setLoginReward(null);
+    navigate('/chat');
   };
 
   return (
@@ -135,6 +152,59 @@ export default function LoginPage() {
           <p className="feature-card-desc">装扮你们的家</p>
         </div>
       </div>
+
+      {/* 登录奖励弹窗 */}
+      {loginReward && (
+        <div className="modal-overlay" onClick={handleRewardClose}>
+          <div className="modal-content login-reward-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="reward-header">
+              <div className="reward-icon">
+                {loginReward.isFirst ? '🎁' : '🔥'}
+              </div>
+              <h2 className="reward-title">
+                {loginReward.isFirst ? '欢迎加入星契！' : `连续签到 ${loginReward.consecutiveLogins} 天`}
+              </h2>
+            </div>
+
+            <div className="reward-content">
+              <div className="reward-points">
+                <span className="points-value">+{loginReward.points}</span>
+                <span className="points-label">积分</span>
+              </div>
+
+              {!loginReward.isFirst && (
+                <div className="streak-info">
+                  <div className="streak-flames">
+                    {Array.from({ length: Math.min(loginReward.consecutiveLogins, 7) }).map((_, i) => (
+                      <span key={i} className="flame">🔥</span>
+                    ))}
+                  </div>
+                  <p className="streak-text">
+                    {loginReward.consecutiveLogins >= 7 ? '太棒了！保持一周连签！' :
+                     loginReward.consecutiveLogins >= 3 ? '继续坚持！好习惯养成中~' :
+                     '明天再来继续累计吧！'}
+                  </p>
+                </div>
+              )}
+
+              {loginReward.isFirst && (
+                <p className="welcome-text">
+                  首次登录赠送积分，快去完成任务赚更多奖励吧！
+                </p>
+              )}
+
+              <div className="reward-tips">
+                <p>💡 连续签到每天可获得更多积分</p>
+                <p>📈 连续7天可达每日最高50积分</p>
+              </div>
+            </div>
+
+            <button className="btn-primary btn-full" onClick={handleRewardClose}>
+              开启星契之旅 ✨
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
