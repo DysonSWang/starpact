@@ -64,10 +64,10 @@ test.describe('📋 Starpact 完整业务流程 QA 验证', () => {
   test.describe('2️⃣ 绑定情侣关系', () => {
     test('用户 A 生成邀请码', async ({ page }) => {
       console.log('💌 [2.1] 用户 A 生成邀请码...');
-      
+
       // 用户 A 登录
       await page.goto('/login');
-      await page.fill('input[name="email"]', USER_A.email);
+      await page.fill('input[name="username"]', USER_A.nickname);
       await page.fill('input[type="password"]', USER_A.password);
       await page.click('button[type="submit"]');
       await page.waitForTimeout(3000);
@@ -80,10 +80,10 @@ test.describe('📋 Starpact 完整业务流程 QA 验证', () => {
 
     test('用户 B 接受邀请', async ({ page }) => {
       console.log('💌 [2.2] 用户 B 接受邀请...');
-      
+
       // 用户 B 登录
       await page.goto('/login');
-      await page.fill('input[name="email"]', USER_B.email);
+      await page.fill('input[name="username"]', USER_B.nickname);
       await page.fill('input[type="password"]', USER_B.password);
       await page.click('button[type="submit"]');
       await page.waitForTimeout(3000);
