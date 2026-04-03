@@ -36,7 +36,7 @@ const logger = pinoHttp({
 app.use(cors({
   origin: process.env.NODE_ENV === 'production'
     ? ['https://starpact.example.com']
-    : ['http://localhost:25173'],
+    : ['http://localhost:25173', 'http://localhost:25174', 'http://localhost:25175', 'http://localhost:25176', 'http://localhost:25177'],
   credentials: true,
 }));
 
