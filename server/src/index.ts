@@ -99,7 +99,7 @@ const io = new Server(httpServer, {
   cors: {
     origin: process.env.NODE_ENV === 'production'
       ? ['https://starpact.example.com']
-      : ['http://localhost:25173', 'http://localhost:5173', 'http://localhost:3000', 'http://localhost:23001'],
+      : ['http://localhost:25173', 'http://localhost:5173', 'http://localhost:5174', 'http://localhost:5180', 'http://localhost:3000', 'http://localhost:23001'],
     credentials: true,
   },
 });
