@@ -283,11 +283,33 @@ export default function CottagePage() {
       {activeTab === 'view' && (
         <div className="cottage-view-modern glass-card">
           <div className="cottage-scene-modern">
+            {/* 窗户月光效果 */}
+            <div className="cottage-windows">
+              <div className="window" />
+              <div className="window" />
+            </div>
+
+            {/* 墙壁装饰 */}
+            <div className="cottage-wall-pattern" />
+
+            {/* 漂浮光粒子 */}
+            <div className="cottage-particles">
+              {[...Array(10)].map((_, i) => (
+                <div key={i} className="particle" />
+              ))}
+            </div>
+
+            {/* 温馨氛围光 */}
+            <div className="cottage-ambient-glow" />
+
             {/* 背景 */}
             <div className="cottage-background-modern">
               <div className="cottage-house"><HomeIcon size={80} /></div>
               <div className="cottage-floor" />
             </div>
+
+            {/* 壁炉光效 */}
+            <div className="cottage-fireplace" />
 
             {/* 装饰物 */}
             {placedDecorations.map((dec) => {
@@ -296,13 +318,24 @@ export default function CottagePage() {
                 dec.name.includes(k.substring(0, 2))
               ) || '';
               const IconComp = DecorationIconMap[iconKey] || BoxIcon;
+
+              // 根据装饰类型添加特殊样式
+              let extraClass = '';
+              if (dec.name.includes('星星灯') || dec.name.includes('Star')) {
+                extraClass = 'star-lights';
+              } else if (dec.name.includes('猫')) {
+                extraClass = 'cat-decoration';
+              } else if (dec.name.includes('植物') || dec.name.includes('绿植')) {
+                extraClass = 'plant-decoration';
+              }
+
               return (
                 <div
                   key={dec.id}
-                  className="cottage-decoration-modern"
+                  className={`cottage-decoration-modern ${extraClass}`}
                   style={{
-                    left: dec.position?.x || `${Math.random() * 60 + 20}%`,
-                    top: dec.position?.y || `${Math.random() * 40 + 40}%`,
+                    left: dec.position?.x ? `${dec.position.x}%` : `${Math.random() * 60 + 20}%`,
+                    top: dec.position?.y ? `${dec.position.y}%` : `${Math.random() * 40 + 40}%`,
                   }}
                 >
                   <span className="decoration-svg"><IconComp size={40} /></span>
