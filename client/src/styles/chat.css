@@ -18,25 +18,33 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: #EDEDED;
-  border-bottom: 1px solid #d9d9d9;
+  padding-top: max(12px, env(safe-area-inset-top));
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E5E5E5;
   z-index: 100;
+}
+
+.chat-header h2,
+.chat-header {
+  color: #1a1a1a;
 }
 
 .chat-header h2 {
   font-size: 18px;
   font-weight: 600;
-  color: #1a1a1a;
   margin: 0;
 }
 
 /* 消息列表容器 - 微信风格 */
 .message-list {
+  display: flex;
+  flex-direction: column;
   flex: 1;
-  overflow-y: auto;
+  min-height: 0;
   padding: 16px;
   background: #F5F5F5;
   -webkit-overflow-scrolling: touch;
+  overflow: hidden;
 }
 
 /* 单条消息 */
@@ -580,7 +588,8 @@
   height: 36px;
   border-radius: 50%;
   border: none;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.06);
+  color: #1a1a1a;
   font-size: 20px;
   cursor: pointer;
   display: flex;
@@ -590,7 +599,7 @@
 }
 
 .back-button:active {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.12);
 }
 
 .header-actions {
@@ -603,7 +612,8 @@
   height: 36px;
   border-radius: 50%;
   border: none;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.06);
+  color: #1a1a1a;
   font-size: 18px;
   cursor: pointer;
   display: flex;
@@ -613,11 +623,11 @@
 }
 
 .header-action:active {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.12);
 }
 
-/* 消息容器 */
-.message-container {
+/* 消息容器 - 为底部固定输入框和导航留空间 */
+.chat-page .message-container {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -626,6 +636,9 @@
   background: #F5F5F5;
   position: relative;
   z-index: 1;
+  /* 计算最大高度：100vh - 头部 - 输入框区域 - 底部导航 */
+  max-height: calc(100vh - 60px - 75px - 72px);
+  box-sizing: border-box;
 }
 
 /* 空状态 */
@@ -670,7 +683,7 @@
 }
 
 .partner-name {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   color: #1a1a1a;
   margin: 0;
@@ -678,7 +691,10 @@
 
 .relationship-status {
   font-size: 12px;
-  color: #667eea;
+  color: #07C160;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* 响应式 */

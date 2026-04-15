@@ -210,9 +210,14 @@ export const useChatStore = create<ChatState>()(
 
           const data = await response.json();
           console.log('📤 API返回消息 ID:', data.message.id, data.message.content);
+          // 确保 senderId 被正确设置（API 响应的 sender 对象包含 id）
+          const messageWithSenderId = {
+            ...data.message,
+            senderId: data.message.sender?.id,
+          };
           // 乐观更新：立即添加消息，addMessage 会去重
           set((state) => ({
-            messages: [...state.messages, data.message],
+            messages: [...state.messages, messageWithSenderId],
           }));
         } catch (error: any) {
           set({ error: error.message || '发送消息失败' });
