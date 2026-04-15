@@ -67,7 +67,9 @@
 
 .label-icon {
   margin-right: var(--spacing-xs);
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
 }
 
 .auth-footer {
@@ -117,9 +119,10 @@
 }
 
 .feature-card-icon {
-  font-size: 40px;
   margin-bottom: var(--spacing-sm);
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .feature-card-title {
@@ -154,9 +157,12 @@
 }
 
 .warmth-icon-large {
-  font-size: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   filter: drop-shadow(0 0 20px rgba(249, 115, 22, 0.6));
   animation: flame-flicker 1.5s ease-in-out infinite;
+  color: #f97316;
 }
 
 @keyframes flame-flicker {
@@ -309,8 +315,9 @@
 }
 
 .cottage-house {
-  font-size: 100px;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.3));
 }
 
@@ -325,19 +332,18 @@
 
 .cottage-decoration-modern {
   position: absolute;
-  font-size: 48px;
   transition: all var(--transition-base);
   cursor: pointer;
   z-index: 10;
 }
 
-.decoration-emoji {
-  display: block;
+.decoration-svg {
+  display: flex;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
   transition: transform var(--transition-fast);
 }
 
-.cottage-decoration-modern:hover .decoration-emoji {
+.cottage-decoration-modern:hover .decoration-svg {
   transform: scale(1.2);
 }
 
@@ -358,7 +364,10 @@
 }
 
 .info-card-icon {
-  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
 }
 
 .info-card-content {
@@ -416,8 +425,10 @@
 }
 
 .decoration-card-icon {
-  font-size: 40px;
   margin-bottom: var(--spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .decoration-card-info {
@@ -464,9 +475,12 @@
 }
 
 .empty-icon-large {
-  font-size: 64px;
   margin-bottom: var(--spacing-md);
   opacity: 0.5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
 }
 
 .empty-text-modern {
@@ -499,8 +513,10 @@
 }
 
 .shop-item-icon {
-  font-size: 48px;
   margin-bottom: var(--spacing-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .shop-item-info {
@@ -578,9 +594,10 @@
 }
 
 .bind-icon {
-  font-size: 64px;
   margin-bottom: var(--spacing-md);
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .bind-title {
@@ -644,9 +661,10 @@
 }
 
 .bind-icon-success {
-  font-size: 80px;
   margin-bottom: var(--spacing-md);
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   animation: pulse-glow 2s ease-in-out infinite;
 }
 

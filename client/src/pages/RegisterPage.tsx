@@ -1,15 +1,17 @@
 /**
  * 注册页面 - 现代移动端设计
+ * 使用 SVG 图标
  */
 
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/useStore';
+import { WarningIcon, SparkleIcon, RocketIcon } from '../components/Icons';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { register } = useAuthStore();
-  
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -49,7 +51,7 @@ export default function RegisterPage() {
   return (
     <div className="page-container">
       <div className="app-background" />
-      
+
       {/* 头部 */}
       <div className="register-header animate-fade-in">
         <h1 className="page-title">加入星契</h1>
@@ -59,64 +61,73 @@ export default function RegisterPage() {
       {/* 注册表单 */}
       <form onSubmit={handleSubmit} className="register-form animate-fade-in" style={{ animationDelay: '0.2s' }}>
         <div className="form-group">
-          <label className="form-label">昵称</label>
+          <label className="form-label" htmlFor="nickname">昵称</label>
           <input
             type="text"
+            id="nickname"
             name="nickname"
             className="input-modern"
             placeholder="你想怎么被称呼？"
             value={formData.nickname}
             onChange={(e) => setFormData({ ...formData, nickname: e.target.value })}
             required
+            inputMode="text"
           />
         </div>
 
         <div className="form-group">
-          <label className="form-label">邮箱</label>
+          <label className="form-label" htmlFor="email">邮箱</label>
           <input
             type="email"
+            id="email"
             name="email"
             className="input-modern"
             placeholder="your@email.com"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             required
+            autoComplete="email"
+            inputMode="email"
           />
         </div>
 
         <div className="form-group">
-          <label className="form-label">密码</label>
+          <label className="form-label" htmlFor="password">密码</label>
           <input
             type="password"
+            id="password"
             className="input-modern"
             placeholder="至少 8 位"
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             required
+            autoComplete="new-password"
           />
         </div>
 
         <div className="form-group">
-          <label className="form-label">确认密码</label>
+          <label className="form-label" htmlFor="confirmPassword">确认密码</label>
           <input
             type="password"
+            id="confirmPassword"
             className="input-modern"
             placeholder="再次输入密码"
             value={formData.confirmPassword}
             onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
             required
+            autoComplete="new-password"
           />
         </div>
 
         {error && (
           <div className="error-message animate-fade-in">
-            <span className="error-icon">⚠️</span>
+            <span className="error-icon"><WarningIcon size={16} /></span>
             {error}
           </div>
         )}
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           className="btn-primary btn-full"
           disabled={loading}
         >
@@ -124,7 +135,7 @@ export default function RegisterPage() {
             <span className="loading-spinner small" />
           ) : (
             <>
-              <span className="btn-icon">✨</span>
+              <span className="btn-icon"><SparkleIcon size={18} /></span>
               创建专属空间
             </>
           )}
@@ -136,7 +147,7 @@ export default function RegisterPage() {
         <p>
           已有账号？{' '}
           <Link to="/login" className="link-primary">
-            立即登录 🚀
+            立即登录 <RocketIcon size={14} />
           </Link>
         </p>
       </div>

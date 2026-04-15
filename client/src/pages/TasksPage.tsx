@@ -1,11 +1,17 @@
 /**
  * 任务页面
+ * 使用 SVG 图标
  */
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BottomNav from '../components/BottomNav';
 import { useTaskStore, useAuthStore, useRelationshipStore } from '../stores/useStore';
+import {
+  PlusIcon, CheckIcon, CloseIcon, WarningIcon, ClockIcon,
+  CalendarIcon, CalendarWeekIcon, TrophyIcon, UsersIcon,
+  DiamondIcon, FlameIcon, SparkleIcon
+} from '../components/Icons';
 
 export default function TasksPage() {
   const navigate = useNavigate();
@@ -132,12 +138,14 @@ export default function TasksPage() {
   return (
     <div className="page-container">
       <div className="app-background" />
-      
+
       {/* 头部 */}
       <div className="page-header">
-        <h1 className="page-title">🎯 关系任务</h1>
-        <button className="btn-icon-btn" onClick={openCreateModal}>
-          ➕
+        <h1 className="page-title">
+          <TrophyIcon size={24} /> 关系任务
+        </h1>
+        <button className="btn-icon-btn" onClick={openCreateModal} aria-label="创建任务">
+          <PlusIcon size={20} />
         </button>
       </div>
 
@@ -179,17 +187,17 @@ export default function TasksPage() {
       <div className="task-list">
         {loading ? (
           <div className="empty-state">
-            <div className="empty-icon">⏳</div>
+            <div className="empty-icon"><ClockIcon size={48} /></div>
             <p className="empty-text">加载中...</p>
           </div>
         ) : error ? (
           <div className="empty-state">
-            <div className="empty-icon">⚠️</div>
+            <div className="empty-icon"><WarningIcon size={48} /></div>
             <p className="empty-text">加载失败：{error}</p>
           </div>
         ) : filteredTasks.length === 0 ? (
           <div className="empty-state">
-            <div className="empty-icon">📝</div>
+            <div className="empty-icon"><CalendarIcon size={48} /></div>
             <p className="empty-text">还没有任务</p>
             <button className="btn-primary" onClick={openCreateModal}>
               创建第一个任务
@@ -200,26 +208,24 @@ export default function TasksPage() {
             <div key={task.id} className="task-card glass-card">
               <div className="task-header">
                 <span className={`task-type-badge task-type-${task.type.toLowerCase()}`}>
-                  {task.type === 'DAILY' && '📅'}
-                  {task.type === 'WEEKLY' && '📆'}
-                  {task.type === 'CHALLENGE' && '🏆'}
-                  {' '}{task.type}
-                  {task.isShared && <span className="shared-badge">👥</span>}
+                  {task.type === 'DAILY' && <><CalendarIcon size={12} /> 每日</>}
+                  {task.type === 'WEEKLY' && <><CalendarWeekIcon size={12} /> 每周</>}
+                  {task.type === 'CHALLENGE' && <><TrophyIcon size={12} /> 挑战</>}
+                  {task.isShared && <span className="shared-badge"><UsersIcon size={12} /> 共同</span>}
                 </span>
                 <span className={`task-status-badge task-status-${task.status.toLowerCase()}`}>
-                  {task.status === 'PENDING' && '⏳'}
-                  {task.status === 'COMPLETED' && '✅'}
-                  {task.status === 'APPROVED' && '⭐'}
-                  {' '}{task.status}
+                  {task.status === 'PENDING' && <><ClockIcon size={12} /> 进行中</>}
+                  {task.status === 'COMPLETED' && <><CheckIcon size={12} /> 已完成</>}
+                  {task.status === 'APPROVED' && <><SparkleIcon size={12} /> 已审核</>}
                 </span>
               </div>
-              
+
               <h3 className="task-title">{task.title}</h3>
               <p className="task-description">{task.description}</p>
-              
+
               <div className="task-footer">
                 <span className="task-reward">
-                  💎 {task.rewardPoints} 积分
+                  <DiamondIcon size={14} /> {task.rewardPoints} 积分
                 </span>
 
                 {task.status === 'PENDING' && (
@@ -227,7 +233,7 @@ export default function TasksPage() {
                     className="btn-small btn-primary"
                     onClick={() => handleComplete(task.id)}
                   >
-                    完成 ✓
+                    完成 <CheckIcon size={12} />
                   </button>
                 )}
 
@@ -259,25 +265,28 @@ export default function TasksPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2 className="modal-title">创建新任务</h2>
-              <button className="modal-close" onClick={closeCreateModal}>✕</button>
+              <button className="modal-close" onClick={closeCreateModal} aria-label="关闭"><CloseIcon size={20} /></button>
             </div>
 
             <div className="modal-body">
               <div className="form-group">
-                <label className="form-label">任务标题 *</label>
+                <label className="form-label" htmlFor="taskTitle">任务标题 *</label>
                 <input
                   type="text"
+                  id="taskTitle"
                   className="form-input"
                   value={newTaskTitle}
                   onChange={(e) => setNewTaskTitle(e.target.value)}
                   placeholder="例如：每天说一件感谢对方的事"
                   autoFocus
+                  inputMode="text"
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">任务描述</label>
+                <label className="form-label" htmlFor="taskDesc">任务描述</label>
                 <textarea
+                  id="taskDesc"
                   className="form-textarea"
                   value={newTaskDescription}
                   onChange={(e) => setNewTaskDescription(e.target.value)}
@@ -287,27 +296,30 @@ export default function TasksPage() {
               </div>
 
               <div className="form-group">
-                <label className="form-label">任务类型</label>
+                <label className="form-label" htmlFor="taskType">任务类型</label>
                 <select
+                  id="taskType"
                   className="form-select"
                   value={newTaskType}
                   onChange={(e) => setNewTaskType(e.target.value)}
                 >
-                  <option value="DAILY">📅 每日任务</option>
-                  <option value="WEEKLY">📆 每周任务</option>
-                  <option value="CHALLENGE">🏆 挑战任务</option>
+                  <option value="DAILY"><CalendarIcon size={14} /> 每日任务</option>
+                  <option value="WEEKLY"><CalendarWeekIcon size={14} /> 每周任务</option>
+                  <option value="CHALLENGE"><TrophyIcon size={14} /> 挑战任务</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">奖励积分</label>
+                <label className="form-label" htmlFor="taskReward">奖励积分</label>
                 <input
                   type="number"
+                  id="taskReward"
                   className="form-input"
                   value={newTaskReward}
                   onChange={(e) => setNewTaskReward(Number(e.target.value))}
                   min={1}
                   max={1000}
+                  inputMode="numeric"
                 />
               </div>
 
@@ -358,14 +370,15 @@ export default function TasksPage() {
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <h2 className="modal-title">审核任务</h2>
-              <button className="modal-close" onClick={() => setReviewingTaskId(null)}>✕</button>
+              <button className="modal-close" onClick={() => setReviewingTaskId(null)} aria-label="关闭"><CloseIcon size={20} /></button>
             </div>
 
             <div className="modal-body">
               <p className="review-prompt">确认伴侣完成的任务？</p>
               <div className="form-group">
-                <label className="form-label">备注（选填）</label>
+                <label className="form-label" htmlFor="reviewComment">备注（选填）</label>
                 <textarea
+                  id="reviewComment"
                   className="form-textarea"
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
@@ -380,13 +393,13 @@ export default function TasksPage() {
                 className="btn-secondary"
                 onClick={() => handleReview(false)}
               >
-                拒绝 ✕
+                拒绝 <CloseIcon size={14} />
               </button>
               <button
                 className="btn-primary"
                 onClick={() => handleReview(true)}
               >
-                通过 ✓
+                通过 <CheckIcon size={14} />
               </button>
             </div>
           </div>
@@ -396,7 +409,7 @@ export default function TasksPage() {
       {/* 审核结果提示 */}
       {reviewResult && (
         <div className={`reward-toast ${reviewResult.approved ? 'reward-toast-success' : 'reward-toast-rejected'}`}>
-          <div className="reward-toast-icon">{reviewResult.approved ? '🎉' : '😢'}</div>
+          <div className="reward-toast-icon">{reviewResult.approved ? <SparkleIcon size={28} /> : <WarningIcon size={28} />}</div>
           <div className="reward-toast-content">
             <div className="reward-toast-title">
               {reviewResult.approved ? '审核通过' : '审核拒绝'}

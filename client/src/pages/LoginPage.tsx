@@ -1,11 +1,13 @@
 /**
  * 登录页面 - 整合 D-S 项目优秀设计
  * 移动端优先 + 现代渐变风格
+ * 使用 SVG 图标
  */
 
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../stores/useStore';
+import { LogoIcon, UserIcon, LockIcon, WarningIcon, RocketIcon, ChatIcon, TasksIcon, CottageIcon, GiftIcon, FlameIcon, SparkleIcon } from '../components/Icons';
 
 interface LoginReward {
   points: number;
@@ -53,11 +55,11 @@ export default function LoginPage() {
   return (
     <div className="page-container auth-page">
       <div className="app-background" />
-      
-      {/* Logo 区域 - 整合 D-S 设计 */}
+
+      {/* Logo 区域 - 使用 SVG 图标 */}
       <div className="auth-header animate-fade-in">
         <div className="auth-logo-wrapper animate-float">
-          <div className="auth-logo-icon">⭐</div>
+          <LogoIcon size={80} />
         </div>
         <h1 className="auth-title">Starpact</h1>
         <p className="auth-subtitle">星契 · 亲密关系成长平台</p>
@@ -67,28 +69,33 @@ export default function LoginPage() {
       {/* 登录表单 */}
       <form onSubmit={handleSubmit} className="auth-form animate-fade-in" style={{ animationDelay: '0.2s' }}>
         <div className="form-group">
-          <label className="form-label">
-            <span className="label-icon">👤</span>
+          <label className="form-label" htmlFor="username">
+            <span className="label-icon"><UserIcon size={16} /></span>
             账号名
           </label>
           <input
-            type="text" name="username"
+            type="text"
+            id="username"
+            name="username"
             className="input-modern"
             placeholder="请输入账号名"
             value={formData.username}
             onChange={(e) => setFormData({ ...formData, username: e.target.value })}
             required
             autoComplete="username"
+            inputMode="text"
           />
         </div>
 
         <div className="form-group">
-          <label className="form-label">
-            <span className="label-icon">🔒</span>
+          <label className="form-label" htmlFor="password">
+            <span className="label-icon"><LockIcon size={16} /></span>
             密码
           </label>
           <input
-            type="password" name="password"
+            type="password"
+            id="password"
+            name="password"
             className="input-modern"
             placeholder="••••••••"
             value={formData.password}
@@ -100,13 +107,13 @@ export default function LoginPage() {
 
         {error && (
           <div className="error-message animate-fade-in">
-            <span className="error-icon">⚠️</span>
+            <span className="error-icon"><WarningIcon size={16} /></span>
             {error}
           </div>
         )}
 
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           className="btn-primary btn-full"
           disabled={loading}
         >
@@ -114,7 +121,7 @@ export default function LoginPage() {
             <span className="loading-spinner small" />
           ) : (
             <>
-              <span className="btn-icon">🚀</span>
+              <span className="btn-icon"><RocketIcon size={18} /></span>
               开启星契之旅
             </>
           )}
@@ -126,40 +133,40 @@ export default function LoginPage() {
         <p>
           还没有账号？{' '}
           <Link to="/register" className="link-primary">
-            立即注册 ✨
+            立即注册 <SparkleIcon size={14} />
           </Link>
         </p>
         <p className="test-accounts-hint">
-          💡 测试账号：<code>admin</code> / <code>user1</code> / <code>user2</code> - 密码：<code>123456</code>
+          <SparkleIcon size={14} /> 测试账号：<code>admin</code> / <code>user1</code> / <code>user2</code> - 密码：<code>123456</code>
         </p>
       </div>
 
-      {/* 特性展示 - 整合 D-S 设计 */}
+      {/* 特性展示 - 使用 SVG 图标 */}
       <div className="features-showcase animate-fade-in" style={{ animationDelay: '0.6s' }}>
         <div className="feature-card glass-card">
-          <div className="feature-card-icon">💬</div>
+          <div className="feature-card-icon"><ChatIcon size={28} /></div>
           <h3 className="feature-card-title">私密聊天</h3>
           <p className="feature-card-desc">专属二人的私密空间</p>
         </div>
         <div className="feature-card glass-card">
-          <div className="feature-card-icon">🎯</div>
+          <div className="feature-card-icon"><TasksIcon size={28} /></div>
           <h3 className="feature-card-title">关系任务</h3>
           <p className="feature-card-desc">一起完成成长挑战</p>
         </div>
         <div className="feature-card glass-card">
-          <div className="feature-card-icon">🏠</div>
+          <div className="feature-card-icon"><CottageIcon size={28} /></div>
           <h3 className="feature-card-title">温馨小屋</h3>
           <p className="feature-card-desc">装扮你们的家</p>
         </div>
       </div>
 
-      {/* 登录奖励弹窗 */}
+      {/* 登录奖励弹窗 - 使用 SVG 图标 */}
       {loginReward && (
         <div className="modal-overlay" onClick={handleRewardClose}>
           <div className="modal-content login-reward-modal" onClick={(e) => e.stopPropagation()}>
             <div className="reward-header">
               <div className="reward-icon">
-                {loginReward.isFirst ? '🎁' : '🔥'}
+                {loginReward.isFirst ? <GiftIcon size={64} /> : <FlameIcon size={64} />}
               </div>
               <h2 className="reward-title">
                 {loginReward.isFirst ? '欢迎加入星契！' : `连续签到 ${loginReward.consecutiveLogins} 天`}
@@ -176,7 +183,7 @@ export default function LoginPage() {
                 <div className="streak-info">
                   <div className="streak-flames">
                     {Array.from({ length: Math.min(loginReward.consecutiveLogins, 7) }).map((_, i) => (
-                      <span key={i} className="flame">🔥</span>
+                      <span key={i} className="flame"><FlameIcon size={28} /></span>
                     ))}
                   </div>
                   <p className="streak-text">
@@ -194,13 +201,13 @@ export default function LoginPage() {
               )}
 
               <div className="reward-tips">
-                <p>💡 连续签到每天可获得更多积分</p>
-                <p>📈 连续7天可达每日最高50积分</p>
+                <p><SparkleIcon size={12} /> 连续签到每天可获得更多积分</p>
+                <p><SparkleIcon size={12} /> 连续7天可达每日最高50积分</p>
               </div>
             </div>
 
             <button className="btn-primary btn-full" onClick={handleRewardClose}>
-              开启星契之旅 ✨
+              开启星契之旅 <SparkleIcon size={16} />
             </button>
           </div>
         </div>

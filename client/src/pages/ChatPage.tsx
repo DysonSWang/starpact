@@ -1,5 +1,6 @@
 /**
  * 聊天页面 - 微信风格
+ * 使用 SVG 图标
  */
 
 import { useState, useEffect } from 'react';
@@ -9,6 +10,7 @@ import MessageList from '../components/MessageList';
 import MessageInput from '../components/MessageInput';
 import { useChatStore, useAuthStore, useRelationshipStore } from '../stores/useStore';
 import { connectSocket, disconnectSocket, onNewMessage } from '../utils/socket';
+import { BackIcon, TasksIcon, CottageIcon, ClockIcon, WarningIcon, LinkIcon, ChatIcon, PlusIcon } from '../components/Icons';
 import '../styles/chat.css';
 
 export default function ChatPage() {
@@ -99,28 +101,28 @@ export default function ChatPage() {
   return (
     <div className="chat-page">
       <div className="app-background" />
-      
+
       {/* 顶部导航栏 */}
       <header className="chat-header">
         <div className="header-left">
-          <button className="back-button" onClick={() => navigate(-1)}>
-            ←
+          <button className="back-button" onClick={() => navigate(-1)} aria-label="返回">
+            <BackIcon size={24} />
           </button>
           <div className="partner-info">
             <h2 className="partner-name">
               {partnerInfo?.nickname || 'Ta'}
             </h2>
             <span className="relationship-status">
-              🔗 {relationship?.status === 'ACCEPTED' ? '已绑定' : '绑定中'}
+              <LinkIcon size={14} /> {relationship?.status === 'ACCEPTED' ? '已绑定' : '绑定中'}
             </span>
           </div>
         </div>
         <div className="header-actions">
-          <button className="header-action" onClick={() => navigate('/tasks')} title="任务">
-            🎯
+          <button className="header-action" onClick={() => navigate('/tasks')} title="任务" aria-label="任务">
+            <TasksIcon size={22} />
           </button>
-          <button className="header-action" onClick={() => navigate('/cottage')} title="小屋">
-            🏠
+          <button className="header-action" onClick={() => navigate('/cottage')} title="小屋" aria-label="小屋">
+            <CottageIcon size={22} />
           </button>
         </div>
       </header>
@@ -129,17 +131,17 @@ export default function ChatPage() {
       <div className="message-container">
         {loading ? (
           <div className="empty-chat">
-            <div className="empty-chat-icon">⏳</div>
+            <div className="empty-chat-icon"><ClockIcon size={48} /></div>
             <p className="empty-chat-text">加载消息中...</p>
           </div>
         ) : error ? (
           <div className="empty-chat">
-            <div className="empty-chat-icon">⚠️</div>
+            <div className="empty-chat-icon"><WarningIcon size={48} /></div>
             <p className="empty-chat-text">{error}</p>
           </div>
         ) : !relationshipId ? (
           <div className="empty-chat">
-            <div className="empty-chat-icon">🔗</div>
+            <div className="empty-chat-icon"><LinkIcon size={48} /></div>
             <p className="empty-chat-text">暂无关系</p>
             <p className="empty-chat-subtext">请先绑定关系</p>
             <button
@@ -151,7 +153,7 @@ export default function ChatPage() {
           </div>
         ) : messages.length === 0 ? (
           <div className="empty-chat">
-            <div className="empty-chat-icon">💬</div>
+            <div className="empty-chat-icon"><ChatIcon size={48} /></div>
             <p className="empty-chat-text">暂无聊天记录</p>
             <p className="empty-chat-subtext">开始和 {partnerInfo?.nickname || 'Ta'} 聊天吧</p>
           </div>

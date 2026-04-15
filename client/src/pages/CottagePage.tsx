@@ -1,11 +1,19 @@
 /**
  * 小屋页面 - 装饰购买与展示
  * 移动端优先 + 现代风格
+ * 使用 SVG 图标
  */
 
 import { useState, useEffect } from 'react';
 import BottomNav from '../components/BottomNav';
 import { useAuthStore } from '../stores/useStore';
+import {
+  FlameIcon, DiamondIcon, EyeIcon, PaletteIcon, ShopIcon,
+  BoxIcon, SparkleIcon, HomeIcon, ClockIcon, WarningIcon,
+  CheckIcon, CloseIcon,
+  LampIcon, PlantIcon, SofaIcon, PictureIcon, CatIcon,
+  StarLightsIcon, BlanketIcon, TableIcon, GiftIcon
+} from '../components/Icons';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -36,18 +44,30 @@ interface ShopItem {
   name: string;
   price: number;
   warmth: number;
-  icon: string;
+  icon: React.FC<{ size?: number; className?: string }>;
 }
 
+// 装饰图标映射
+const DecorationIconMap: Record<string, React.FC<{ size?: number; className?: string }>> = {
+  '💡': LampIcon,
+  '🌿': PlantIcon,
+  '🛋️': SofaIcon,
+  '🖼️': PictureIcon,
+  '🐱': CatIcon,
+  '✨': StarLightsIcon,
+  '🧶': BlanketIcon,
+  '🪑': TableIcon,
+};
+
 const SHOP_ITEMS: ShopItem[] = [
-  { name: '温馨台灯', price: 50, warmth: 10, icon: '💡' },
-  { name: '绿植盆栽', price: 80, warmth: 15, icon: '🌿' },
-  { name: '舒适沙发', price: 150, warmth: 25, icon: '🛋️' },
-  { name: '装饰画', price: 60, warmth: 12, icon: '🖼️' },
-  { name: '小猫咪', price: 200, warmth: 30, icon: '🐱' },
-  { name: '星星灯', price: 100, warmth: 20, icon: '✨' },
-  { name: '毛毯', price: 70, warmth: 14, icon: '🧶' },
-  { name: '茶几', price: 120, warmth: 18, icon: '🪑' },
+  { name: '温馨台灯', price: 50, warmth: 10, icon: LampIcon },
+  { name: '绿植盆栽', price: 80, warmth: 15, icon: PlantIcon },
+  { name: '舒适沙发', price: 150, warmth: 25, icon: SofaIcon },
+  { name: '装饰画', price: 60, warmth: 12, icon: PictureIcon },
+  { name: '小猫咪', price: 200, warmth: 30, icon: CatIcon },
+  { name: '星星灯', price: 100, warmth: 20, icon: StarLightsIcon },
+  { name: '毛毯', price: 70, warmth: 14, icon: BlanketIcon },
+  { name: '茶几', price: 120, warmth: 18, icon: TableIcon },
 ];
 
 export default function CottagePage() {
@@ -124,7 +144,7 @@ export default function CottagePage() {
           description: `温暖度 +${item.warmth}`,
           price: item.price,
           warmthBonus: item.warmth,
-          image: item.icon,
+          image: item.name, // 使用名称作为标识
           type: 'FURNITURE',
         }),
       });
@@ -134,7 +154,10 @@ export default function CottagePage() {
         throw new Error(data.error || '购买失败');
       }
 
-      alert(`购买成功！${item.icon} ${item.name} 已添加到你的装饰栏`);
+      // 找到对应图标
+      const iconKey = Object.keys(DecorationIconMap).find(k => item.name.includes(k.substring(0, 2))) || '';
+      const IconComp = DecorationIconMap[iconKey] || BoxIcon;
+      alert(`购买成功！`);
       loadCottage(); // 刷新数据
     } catch (err: any) {
       setError(err.message || '购买失败');
@@ -207,13 +230,13 @@ export default function CottagePage() {
       {/* 头部 - 温暖度展示 */}
       <div className="cottage-header glass-card">
         <div className="warmth-display">
-          <div className="warmth-icon-large">🔥</div>
+          <div className="warmth-icon-large"><FlameIcon size={32} /></div>
           <div className="warmth-info">
             <div className="warmth-score-large">{warmthScore}</div>
             <div className="warmth-level-badge">Lv.{level}</div>
           </div>
           <div className="balance-mini">
-            💎 {balance}
+            <DiamondIcon size={14} /> {balance}
           </div>
         </div>
 
@@ -237,21 +260,21 @@ export default function CottagePage() {
           className={`tab-btn-modern ${activeTab === 'view' ? 'active' : ''}`}
           onClick={() => setActiveTab('view')}
         >
-          <span className="tab-icon">👀</span>
+          <span className="tab-icon"><EyeIcon size={18} /></span>
           <span>查看</span>
         </button>
         <button
           className={`tab-btn-modern ${activeTab === 'decorate' ? 'active' : ''}`}
           onClick={() => setActiveTab('decorate')}
         >
-          <span className="tab-icon">🎨</span>
+          <span className="tab-icon"><PaletteIcon size={18} /></span>
           <span>装扮</span>
         </button>
         <button
           className={`tab-btn-modern ${activeTab === 'shop' ? 'active' : ''}`}
           onClick={() => setActiveTab('shop')}
         >
-          <span className="tab-icon">🛍️</span>
+          <span className="tab-icon"><ShopIcon size={18} /></span>
           <span>商店</span>
         </button>
       </div>
@@ -262,36 +285,43 @@ export default function CottagePage() {
           <div className="cottage-scene-modern">
             {/* 背景 */}
             <div className="cottage-background-modern">
-              <div className="cottage-house">🏠</div>
+              <div className="cottage-house"><HomeIcon size={80} /></div>
               <div className="cottage-floor" />
             </div>
 
             {/* 装饰物 */}
-            {placedDecorations.map((dec) => (
-              <div
-                key={dec.id}
-                className="cottage-decoration-modern"
-                style={{
-                  left: dec.position?.x || `${Math.random() * 60 + 20}%`,
-                  top: dec.position?.y || `${Math.random() * 40 + 40}%`,
-                }}
-              >
-                <span className="decoration-emoji">{dec.image || '🪑'}</span>
-              </div>
-            ))}
+            {placedDecorations.map((dec) => {
+              // 尝试匹配图标
+              const iconKey = Object.keys(DecorationIconMap).find(k =>
+                dec.name.includes(k.substring(0, 2))
+              ) || '';
+              const IconComp = DecorationIconMap[iconKey] || BoxIcon;
+              return (
+                <div
+                  key={dec.id}
+                  className="cottage-decoration-modern"
+                  style={{
+                    left: dec.position?.x || `${Math.random() * 60 + 20}%`,
+                    top: dec.position?.y || `${Math.random() * 40 + 40}%`,
+                  }}
+                >
+                  <span className="decoration-svg"><IconComp size={40} /></span>
+                </div>
+              );
+            })}
           </div>
 
           {/* 小屋信息 */}
           <div className="cottage-info-cards">
             <div className="info-card glass-card">
-              <div className="info-card-icon">📦</div>
+              <div className="info-card-icon"><BoxIcon size={24} /></div>
               <div className="info-card-content">
                 <div className="info-card-value">{ownedDecorations.length}</div>
                 <div className="info-card-label">装饰总数</div>
               </div>
             </div>
             <div className="info-card glass-card">
-              <div className="info-card-icon">✨</div>
+              <div className="info-card-icon"><SparkleIcon size={24} /></div>
               <div className="info-card-content">
                 <div className="info-card-value">{placedDecorations.length}</div>
                 <div className="info-card-label">已摆放</div>
@@ -308,12 +338,12 @@ export default function CottagePage() {
 
           {loading ? (
             <div className="empty-state-modern glass-card">
-              <div className="empty-icon-large">⏳</div>
+              <div className="empty-icon-large"><ClockIcon size={48} /></div>
               <p className="empty-text-modern">加载中...</p>
             </div>
           ) : ownedDecorations.length === 0 ? (
             <div className="empty-state-modern glass-card">
-              <div className="empty-icon-large">📦</div>
+              <div className="empty-icon-large"><BoxIcon size={48} /></div>
               <p className="empty-text-modern">还没有装饰</p>
               <button
                 className="btn-primary"
@@ -324,34 +354,40 @@ export default function CottagePage() {
             </div>
           ) : (
             <div className="decorations-grid-modern">
-              {ownedDecorations.map((dec) => (
-                <div key={dec.id} className="decoration-card-modern glass-card">
-                  <div className="decoration-card-icon">{dec.image || '🪑'}</div>
-                  <div className="decoration-card-info">
-                    <div className="decoration-card-name">{dec.name}</div>
-                    <div className="decoration-card-warmth">
-                      🔥 +{dec.warmthBonus}
+              {ownedDecorations.map((dec) => {
+                const iconKey = Object.keys(DecorationIconMap).find(k =>
+                  dec.name.includes(k.substring(0, 2))
+                ) || '';
+                const IconComp = DecorationIconMap[iconKey] || BoxIcon;
+                return (
+                  <div key={dec.id} className="decoration-card-modern glass-card">
+                    <div className="decoration-card-icon"><IconComp size={32} /></div>
+                    <div className="decoration-card-info">
+                      <div className="decoration-card-name">{dec.name}</div>
+                      <div className="decoration-card-warmth">
+                        <FlameIcon size={12} /> +{dec.warmthBonus}
+                      </div>
+                    </div>
+                    <div className="decoration-card-status">
+                      {dec.placed ? (
+                        <button
+                          className="btn-small btn-secondary"
+                          onClick={() => handleRemove(dec.id)}
+                        >
+                          移除
+                        </button>
+                      ) : (
+                        <button
+                          className="btn-small btn-primary"
+                          onClick={() => handlePlace(dec.id)}
+                        >
+                          摆放
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <div className="decoration-card-status">
-                    {dec.placed ? (
-                      <button
-                        className="btn-small btn-secondary"
-                        onClick={() => handleRemove(dec.id)}
-                      >
-                        移除
-                      </button>
-                    ) : (
-                      <button
-                        className="btn-small btn-primary"
-                        onClick={() => handlePlace(dec.id)}
-                      >
-                        摆放
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -368,19 +404,19 @@ export default function CottagePage() {
               );
               return (
                 <div key={index} className="shop-item-card glass-card">
-                  <div className="shop-item-icon">{item.icon}</div>
+                  <div className="shop-item-icon"><item.icon size={32} /></div>
                   <div className="shop-item-info">
                     <div className="shop-item-name">{item.name}</div>
                     <div className="shop-item-warmth">
-                      🔥 +{item.warmth}
+                      <FlameIcon size={12} /> +{item.warmth}
                     </div>
                   </div>
                   <div className="shop-item-price">
-                    💎 {item.price}
+                    <DiamondIcon size={14} /> {item.price}
                   </div>
                   {owned ? (
                     <button className="btn-buy" disabled>
-                      已拥有
+                      已拥有 <CheckIcon size={12} />
                     </button>
                   ) : (
                     <button
