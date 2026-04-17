@@ -12,7 +12,9 @@ import {
   BoxIcon, SparkleIcon, HomeIcon, ClockIcon, WarningIcon,
   CheckIcon, CloseIcon,
   LampIcon, PlantIcon, SofaIcon, PictureIcon, CatIcon,
-  StarLightsIcon, BlanketIcon, TableIcon, GiftIcon
+  StarLightsIcon, BlanketIcon, TableIcon, GiftIcon,
+  BedIcon, WarmLampIcon, StarStringIcon, CandleIcon,
+  PhotoWallIcon, RugIcon, CoupleMugIcon, PottedPlantIcon, CozySofaIcon
 } from '../components/Icons';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -47,27 +49,38 @@ interface ShopItem {
   icon: React.FC<{ size?: number; className?: string }>;
 }
 
-// 装饰图标映射
+// 装饰图标映射 - 温馨浪漫风格
 const DecorationIconMap: Record<string, React.FC<{ size?: number; className?: string }>> = {
-  '💡': LampIcon,
-  '🌿': PlantIcon,
-  '🛋️': SofaIcon,
-  '🖼️': PictureIcon,
-  '🐱': CatIcon,
-  '✨': StarLightsIcon,
-  '🧶': BlanketIcon,
-  '🪑': TableIcon,
+  '温馨台灯': WarmLampIcon,
+  '温馨双人床': BedIcon,
+  '星星灯串': StarStringIcon,
+  '浪漫蜡烛': CandleIcon,
+  '浪漫照片墙': PhotoWallIcon,
+  '毛绒地毯': RugIcon,
+  '情侣杯': CoupleMugIcon,
+  '绿植盆栽': PottedPlantIcon,
+  '舒适沙发': CozySofaIcon,
+  '台灯': LampIcon,
+  '植物': PlantIcon,
+  '沙发': SofaIcon,
+  '画': PictureIcon,
+  '猫': CatIcon,
+  '星星灯': StarLightsIcon,
+  '毛毯': BlanketIcon,
+  '茶几': TableIcon,
+  '床': BedIcon,
 };
 
 const SHOP_ITEMS: ShopItem[] = [
-  { name: '温馨台灯', price: 50, warmth: 10, icon: LampIcon },
-  { name: '绿植盆栽', price: 80, warmth: 15, icon: PlantIcon },
-  { name: '舒适沙发', price: 150, warmth: 25, icon: SofaIcon },
-  { name: '装饰画', price: 60, warmth: 12, icon: PictureIcon },
-  { name: '小猫咪', price: 200, warmth: 30, icon: CatIcon },
-  { name: '星星灯', price: 100, warmth: 20, icon: StarLightsIcon },
-  { name: '毛毯', price: 70, warmth: 14, icon: BlanketIcon },
-  { name: '茶几', price: 120, warmth: 18, icon: TableIcon },
+  { name: '温馨双人床', price: 300, warmth: 50, icon: BedIcon },
+  { name: '温馨台灯', price: 80, warmth: 15, icon: WarmLampIcon },
+  { name: '星星灯串', price: 120, warmth: 25, icon: StarStringIcon },
+  { name: '浪漫蜡烛', price: 60, warmth: 12, icon: CandleIcon },
+  { name: '浪漫照片墙', price: 100, warmth: 20, icon: PhotoWallIcon },
+  { name: '毛绒地毯', price: 90, warmth: 18, icon: RugIcon },
+  { name: '情侣杯', price: 50, warmth: 10, icon: CoupleMugIcon },
+  { name: '舒适沙发', price: 200, warmth: 35, icon: CozySofaIcon },
+  { name: '绿植盆栽', price: 80, warmth: 15, icon: PottedPlantIcon },
 ];
 
 export default function CottagePage() {
@@ -313,16 +326,19 @@ export default function CottagePage() {
 
             {/* 装饰物 */}
             {placedDecorations.map((dec) => {
-              // 尝试匹配图标
-              const iconKey = Object.keys(DecorationIconMap).find(k =>
-                dec.name.includes(k.substring(0, 2))
-              ) || '';
-              const IconComp = DecorationIconMap[iconKey] || BoxIcon;
+              // 精确匹配图标
+              const IconComp = DecorationIconMap[dec.name] || BoxIcon;
 
-              // 根据装饰类型添加特殊样式
+              // 根据装饰类型添加特殊样式和动画
               let extraClass = '';
               if (dec.name.includes('星星灯') || dec.name.includes('Star')) {
                 extraClass = 'star-lights';
+              } else if (dec.name.includes('床')) {
+                extraClass = 'bed-decoration';
+              } else if (dec.name.includes('蜡烛')) {
+                extraClass = 'candle-glow';
+              } else if (dec.name.includes('台灯') || dec.name.includes('温馨')) {
+                extraClass = 'lamp-glow';
               } else if (dec.name.includes('猫')) {
                 extraClass = 'cat-decoration';
               } else if (dec.name.includes('植物') || dec.name.includes('绿植')) {
@@ -338,7 +354,7 @@ export default function CottagePage() {
                     top: dec.position?.y ? `${dec.position.y}%` : `${Math.random() * 40 + 40}%`,
                   }}
                 >
-                  <span className="decoration-svg"><IconComp size={40} /></span>
+                  <span className="decoration-svg"><IconComp size={44} /></span>
                 </div>
               );
             })}

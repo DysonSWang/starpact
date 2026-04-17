@@ -215,6 +215,47 @@ router.post('/login', async (req: Request, res: Response) => {
 });
 
 /**
+ * PATCH /api/auth/profile - 更新当前用户信息
+ */
+router.patch('/profile', async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      res.status(401).json({
+        error: '未认证',
+      });
+      return;
+    }
+
+    const { nickname, avatar } = req.body;
+
+    // 更新用户信息
+    const updateData: { nickname?: string; avatar?: string } = {};
+    if (nickname !== undefined) updateData.nickname = nickname;
+    if (avatar !== undefined) updateData.avatar = avatar;
+
+    const user = await prisma.user.update({
+      where: { id: req.user.userId },
+      data: updateData,
+      select: {
+        id: true,
+        email: true,
+        nickname: true,
+        avatar: true,
+        phone: true,
+        createdAt: true,
+      },
+    });
+
+    res.status(200).json(user);
+  } catch (error) {
+    console.error('更新用户信息失败:', error);
+    res.status(500).json({
+      error: '更新用户信息失败',
+    });
+  }
+});
+
+/**
  * GET /api/auth/me - 获取当前用户信息
  */
 router.get('/me', async (req: Request, res: Response) => {

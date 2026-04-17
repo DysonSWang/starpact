@@ -18,7 +18,7 @@ router.use(authMiddleware);
 router.post('/', async (req: Request, res: Response) => {
   try {
     const userId = req.user!.userId;
-    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig, relationshipId, isShared = false, useOwnPoints = false } = req.body;
+    const { title, description, type = 'DAILY', rewardPoints = 0, dueDate, repeatType, repeatConfig, relationshipId, isShared = false, useOwnPoints = false, assigneeType = 'SELF' } = req.body;
 
     // 验证必填字段
     if (!title || title.trim().length === 0) {
@@ -56,10 +56,11 @@ router.post('/', async (req: Request, res: Response) => {
         dueDate: dueDate ? new Date(dueDate) : null,
         repeatType,
         repeatConfig,
-        relationshipId: isShared ? relationshipId : null,
+        relationshipId: (isShared || assigneeType === 'PARTNER' || assigneeType === 'BOTH') ? relationshipId : null,
         isShared,
         useOwnPoints,
         rewardPayerId: payerId,
+        assigneeType,
       },
     });
 
@@ -74,6 +75,7 @@ router.post('/', async (req: Request, res: Response) => {
         dueDate: task.dueDate,
         repeatType: task.repeatType,
         isShared: task.isShared,
+        assigneeType: task.assigneeType,
         relationshipId: task.relationshipId,
         useOwnPoints: task.useOwnPoints,
         rewardPayerId: task.rewardPayerId,
@@ -104,13 +106,35 @@ router.get('/', async (req: Request, res: Response) => {
       },
     });
 
-    // 构建查询条件：自己的任务 + 共同任务
+    // 获取关系中另一方的用户ID
+    const partnerId = relationship
+      ? (relationship.user1Id === userId ? relationship.user2Id : relationship.user1Id)
+      : null;
+
+    // 构建查询条件：根据执行模式过滤
+    // SELF: 只有创建者能看到（创建者本人）
+    // PARTNER: 只有对方能看到（关系中的另一方）
+    // BOTH: 双方都能看到（isShared + 在关系中）
+    const conditions: any[] = [];
+
+    // 自己的任务
+    if (relationship) {
+      // 有关系时，根据 assigneeType 决定
+      conditions.push(
+        // 自己创建的 SELF 任务
+        { userId, assigneeType: 'SELF' },
+        // 自己创建的 BOTH 任务（双方任务）
+        { userId, assigneeType: 'BOTH', isShared: true, relationshipId: relationship.id },
+        // 对方创建的任务中，自己是执行方的 PARTNER 任务
+        { userId: partnerId, assigneeType: 'PARTNER', relationshipId: relationship.id }
+      );
+    } else {
+      // 没有关系时，只能看到自己创建的任务
+      conditions.push({ userId });
+    }
+
     const where: any = {
-      OR: [
-        { userId },  // 我的任务
-        // 共同任务（如果存在关系）
-        ...(relationship ? [{ relationshipId: relationship.id, isShared: true }] : []),
-      ],
+      OR: conditions,
     };
 
     if (status) {
@@ -127,7 +151,7 @@ router.get('/', async (req: Request, res: Response) => {
       orderBy: { createdAt: 'desc' },
       take: Number(limit),
       include: {
-        completions: true,  // 包含完成记录
+        completions: true,
       },
     });
 
@@ -142,6 +166,7 @@ router.get('/', async (req: Request, res: Response) => {
         dueDate: task.dueDate,
         repeatType: task.repeatType,
         isShared: task.isShared,
+        assigneeType: task.assigneeType,
         relationshipId: task.relationshipId,
         completedAt: task.completedAt,
         createdAt: task.createdAt,

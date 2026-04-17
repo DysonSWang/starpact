@@ -84,6 +84,15 @@ export function CloseIcon({ className = '', size = 24 }: IconProps) {
   );
 }
 
+export function CameraIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  );
+}
+
 export function BackIcon({ className = '', size = 24 }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -411,6 +420,183 @@ export function TableIcon({ className = '', size = 24 }: IconProps) {
       <path d="M2 11v5a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0H6a2 2 0 0 0-4 0z" />
       <line x1="6" y1="21" x2="6" y2="11" />
       <line x1="18" y1="21" x2="18" y2="11" />
+    </svg>
+  );
+}
+
+// ========== 温馨小屋装饰品图标 (带发光效果) ==========
+
+// 温馨双人床 - 浪漫核心
+export function BedIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 48 32" fill="none">
+      {/* 床架 */}
+      <rect x="2" y="18" width="44" height="12" rx="3" fill="#8B5A2B" stroke="#5D3A1A" strokeWidth="1.5"/>
+      {/* 床垫 */}
+      <rect x="4" y="14" width="40" height="6" rx="2" fill="#F5F5F5" stroke="#E0E0E0" strokeWidth="1"/>
+      {/* 枕头 */}
+      <ellipse cx="12" cy="12" rx="7" ry="4" fill="#FFE4E1" stroke="#FFB6C1" strokeWidth="1"/>
+      <ellipse cx="36" cy="12" rx="7" ry="4" fill="#FFE4E1" stroke="#FFB6C1" strokeWidth="1"/>
+      {/* 被子 */}
+      <path d="M6 16 Q24 10 42 16 L42 26 Q24 20 6 26 Z" fill="#E6E6FA" stroke="#9370DB" strokeWidth="1" opacity="0.9"/>
+      {/* 床脚 */}
+      <rect x="4" y="28" width="4" height="4" rx="1" fill="#5D3A1A"/>
+      <rect x="40" y="28" width="4" height="4" rx="1" fill="#5D3A1A"/>
+    </svg>
+  );
+}
+
+// 温馨台灯 - 带光晕
+export function WarmLampIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 32 32" fill="none">
+      {/* 光晕效果 */}
+      <circle cx="16" cy="14" r="12" fill="url(#lampGlow)" opacity="0.6"/>
+      {/* 灯罩 */}
+      <path d="M8 12 L16 4 L24 12 Z" fill="#FFD700" stroke="#FFA500" strokeWidth="1.5" strokeLinejoin="round"/>
+      {/* 灯体 */}
+      <rect x="14" y="12" width="4" height="8" fill="#CD853F" stroke="#8B4513" strokeWidth="1"/>
+      {/* 灯座 */}
+      <ellipse cx="16" cy="22" rx="6" ry="2" fill="#8B4513" stroke="#5D3A1A" strokeWidth="1"/>
+      <defs>
+        <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFD700" stopOpacity="0.8"/>
+          <stop offset="100%" stopColor="#FFD700" stopOpacity="0"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  );
+}
+
+// 星星灯串 - 多彩闪烁
+export function StarStringIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 48 24" fill="none">
+      {/* 电线 */}
+      <path d="M2 8 Q12 4 24 8 Q36 12 46 8" stroke="#333" strokeWidth="1.5" fill="none"/>
+      {/* 星星们 */}
+      <path d="M8 8 L9 5 L10 8 L13 8 L11 10 L12 13 L9 11 L6 13 L7 10 L5 8 Z" fill="#FFD700" stroke="#FFA500" strokeWidth="0.5"/>
+      <path d="M20 8 L21 5 L22 8 L25 8 L23 10 L24 13 L21 11 L18 13 L19 10 L17 8 Z" fill="#FF69B4" stroke="#FF1493" strokeWidth="0.5"/>
+      <path d="M32 10 L33 7 L34 10 L37 10 L35 12 L36 15 L33 13 L30 15 L31 12 L29 10 Z" fill="#87CEEB" stroke="#4682B4" strokeWidth="0.5"/>
+      <path d="M42 8 L43 5 L44 8 L47 8 L45 10 L46 13 L43 11 L40 13 L41 10 L39 8 Z" fill="#98FB98" stroke="#228B22" strokeWidth="0.5"/>
+    </svg>
+  );
+}
+
+// 浪漫蜡烛 - 温暖烛光
+export function CandleIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 32" fill="none">
+      {/* 烛光 */}
+      <ellipse cx="12" cy="6" rx="4" ry="6" fill="url(#candleFlame)" opacity="0.9"/>
+      {/* 烛台 */}
+      <rect x="10" y="10" width="4" height="14" rx="1" fill="#FFF8DC" stroke="#DEB887" strokeWidth="1"/>
+      {/* 烛台底座 */}
+      <ellipse cx="12" cy="26" rx="6" ry="2" fill="#FFD700" stroke="#DAA520" strokeWidth="1"/>
+      {/* 烛泪 */}
+      <path d="M10 12 Q8 14 10 16" stroke="#FFF8DC" strokeWidth="1" fill="none" opacity="0.7"/>
+      <defs>
+        <radialGradient id="candleFlame" cx="50%" cy="70%" r="60%">
+          <stop offset="0%" stopColor="#FFFF00"/>
+          <stop offset="40%" stopColor="#FFA500"/>
+          <stop offset="100%" stopColor="#FF4500" stopOpacity="0.5"/>
+        </radialGradient>
+      </defs>
+    </svg>
+  );
+}
+
+// 浪漫照片墙
+export function PhotoWallIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 48 32" fill="none">
+      {/* 相框 */}
+      <rect x="4" y="4" width="16" height="12" rx="1" fill="#8B4513" stroke="#5D3A1A" strokeWidth="1.5"/>
+      {/* 照片 */}
+      <rect x="6" y="6" width="12" height="8" fill="#87CEEB"/>
+      <circle cx="10" cy="10" r="2" fill="#FFE4B5"/>
+      <path d="M6 14 L10 11 L14 14 L18 10 L18 14 L6 14 Z" fill="#228B22"/>
+      <rect x="28" y="6" width="12" height="10" rx="1" fill="#DEB887" stroke="#8B4513" strokeWidth="1.5"/>
+      {/* 爱心照片 */}
+      <path d="M34 8 C34 6 32 5 31 6 C30 5 28 6 28 8 C28 10 31 12 34 14 C37 12 40 10 40 8 C40 6 38 5 37 6 C36 5 34 6 34 8 Z" fill="#FF69B4"/>
+      {/* 挂绳 */}
+      <path d="M12 4 L24 2 L36 4" stroke="#333" strokeWidth="1" fill="none"/>
+    </svg>
+  );
+}
+
+// 毛绒地毯
+export function RugIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 48 24" fill="none">
+      {/* 地毯主体 */}
+      <ellipse cx="24" cy="14" rx="22" ry="8" fill="url(#rugGrad)" stroke="#8B4513" strokeWidth="1.5"/>
+      {/* 花纹 */}
+      <ellipse cx="24" cy="14" rx="16" ry="5" fill="none" stroke="#D2691E" strokeWidth="1" opacity="0.6"/>
+      <ellipse cx="24" cy="14" rx="8" ry="2.5" fill="none" stroke="#D2691E" strokeWidth="1" opacity="0.6"/>
+      <defs>
+        <linearGradient id="rugGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#CD853F"/>
+          <stop offset="50%" stopColor="#DEB887"/>
+          <stop offset="100%" stopColor="#8B4513"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+// 情侣杯
+export function CoupleMugIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 32 28" fill="none">
+      {/* 杯子 */}
+      <path d="M6 8 L8 26 Q8 28 10 28 L22 28 Q24 28 24 26 L26 8 Z" fill="#FFF5EE" stroke="#FFB6C1" strokeWidth="1.5"/>
+      {/* 爱心 */}
+      <path d="M16 12 C16 10 14 9 13 10 C12 9 10 10 10 12 C10 14 16 18 16 18 C16 14 22 10 22 12 C22 10 20 9 19 10 C18 9 16 10 16 12 Z" fill="#FF69B4"/>
+      {/* 蒸汽 */}
+      <path d="M12 4 Q13 2 12 0" stroke="#999" strokeWidth="1" fill="none" opacity="0.5"/>
+      <path d="M16 5 Q17 3 16 1" stroke="#999" strokeWidth="1" fill="none" opacity="0.5"/>
+      <path d="M20 4 Q21 2 20 0" stroke="#999" strokeWidth="1" fill="none" opacity="0.5"/>
+      {/* 把手 */}
+      <path d="M26 12 Q30 12 30 16 Q30 20 26 20" stroke="#FFB6C1" strokeWidth="2" fill="none"/>
+    </svg>
+  );
+}
+
+// 绿植盆栽
+export function PottedPlantIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 32 32" fill="none">
+      {/* 花盆 */}
+      <path d="M8 22 L10 30 Q10 32 12 32 L20 32 Q22 32 22 30 L24 22 Z" fill="#CD853F" stroke="#8B4513" strokeWidth="1.5"/>
+      {/* 土壤 */}
+      <ellipse cx="16" cy="22" rx="8" ry="2" fill="#3D2B1F"/>
+      {/* 叶子 */}
+      <path d="M16 20 Q10 14 12 8 Q16 12 16 20" fill="#228B22" stroke="#006400" strokeWidth="1"/>
+      <path d="M16 20 Q22 14 20 8 Q16 12 16 20" fill="#32CD32" stroke="#228B22" strokeWidth="1"/>
+      <path d="M16 20 Q8 18 6 14 Q12 14 16 20" fill="#228B22" stroke="#006400" strokeWidth="1"/>
+      <path d="M16 20 Q24 18 26 14 Q20 14 16 20" fill="#32CD32" stroke="#228B22" strokeWidth="1"/>
+      <path d="M16 18 Q16 10 16 6" stroke="#228B22" strokeWidth="1.5" fill="none"/>
+    </svg>
+  );
+}
+
+// 舒适沙发
+export function CozySofaIcon({ className = '', size = 24 }: IconProps) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 48 28" fill="none">
+      {/* 沙发底座 */}
+      <rect x="4" y="18" width="40" height="8" rx="3" fill="#8B4513" stroke="#5D3A1A" strokeWidth="1.5"/>
+      {/* 坐垫 */}
+      <rect x="6" y="10" width="36" height="10" rx="4" fill="#DEB887" stroke="#CD853F" strokeWidth="1.5"/>
+      {/* 靠背 */}
+      <rect x="4" y="4" width="40" height="8" rx="3" fill="#CD853F" stroke="#8B4513" strokeWidth="1.5"/>
+      {/* 扶手 */}
+      <rect x="2" y="8" width="6" height="14" rx="2" fill="#8B4513" stroke="#5D3A1A" strokeWidth="1"/>
+      <rect x="40" y="8" width="6" height="14" rx="2" fill="#8B4513" stroke="#5D3A1A" strokeWidth="1"/>
+      {/* 枕头 */}
+      <ellipse cx="14" cy="14" rx="5" ry="4" fill="#FFB6C1" opacity="0.8"/>
+      <ellipse cx="34" cy="14" rx="5" ry="4" fill="#FFB6C1" opacity="0.8"/>
     </svg>
   );
 }

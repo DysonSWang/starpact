@@ -269,6 +269,8 @@ interface Task {
   relationshipId?: string;
   useOwnPoints?: boolean;
   rewardPayerId?: string;
+  assigneeType?: string;
+  reviewComment?: string;
 }
 
 interface TaskState {
@@ -276,7 +278,7 @@ interface TaskState {
   loading: boolean;
   error: string | null;
   loadTasks: () => Promise<void>;
-  createTask: (title: string, description: string, type: string, rewardPoints: number, isShared?: boolean, relationshipId?: string | null, useOwnPoints?: boolean) => Promise<Task>;
+  createTask: (title: string, description: string, type: string, rewardPoints: number, isShared?: boolean, relationshipId?: string | null, useOwnPoints?: boolean, assigneeType?: string) => Promise<Task>;
   addTask: (task: Task) => void;
   updateTask: (id: string, updates: Partial<Task>) => void;
   deleteTask: (id: string) => void;
@@ -341,7 +343,7 @@ export const useTaskStore = create<TaskState>()(
         }
       },
 
-      createTask: async (title, description, type, rewardPoints, isShared = false, relationshipId = null, useOwnPoints = false) => {
+      createTask: async (title, description, type, rewardPoints, isShared = false, relationshipId = null, useOwnPoints = false, assigneeType = 'SELF') => {
         const token = localStorage.getItem('token');
         try {
           const response = await fetch(`${API_BASE_URL}/tasks`, {
@@ -358,6 +360,7 @@ export const useTaskStore = create<TaskState>()(
               isShared,
               relationshipId,
               useOwnPoints,
+              assigneeType,
             }),
           });
 

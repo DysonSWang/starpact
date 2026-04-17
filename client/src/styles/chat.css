@@ -13,7 +13,8 @@
   display: none !important;
 }
 
-.chat-header {
+/* 头部 - 白色背景确保清晰可读 */
+.chat-page .chat-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -22,17 +23,43 @@
   background: #FFFFFF !important;
   border-bottom: 1px solid #E5E5E5;
   z-index: 100;
+  position: relative;
 }
 
-.chat-header h2,
-.chat-header {
+.chat-page .chat-header h2,
+.chat-page .chat-header {
   color: #1a1a1a;
 }
 
-.chat-header h2 {
+.chat-page .chat-header h2 {
   font-size: 18px;
   font-weight: 600;
   margin: 0;
+}
+
+/* 头部内部元素 - 确保在白色背景上清晰可见 */
+.chat-page .chat-header .header-left,
+.chat-page .chat-header .partner-info {
+  color: #1a1a1a;
+}
+
+.chat-page .chat-header .partner-name {
+  color: #1a1a1a !important;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.chat-page .chat-header .relationship-status {
+  color: #666666 !important;
+  font-size: 12px;
+}
+
+.chat-page .chat-header .header-action {
+  color: #1a1a1a;
+}
+
+.chat-page .chat-header .back-button {
+  color: #1a1a1a;
 }
 
 /* 消息列表容器 - 微信风格 */
@@ -44,7 +71,7 @@
   padding: 16px;
   background: #F5F5F5;
   -webkit-overflow-scrolling: touch;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 /* 单条消息 */
@@ -630,7 +657,7 @@
 .chat-page .message-container {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: #F5F5F5;

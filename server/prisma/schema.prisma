@@ -139,6 +139,9 @@ model Task {
   relationshipId String?  // 关联的关系 ID（如果是共同任务）
   isShared      Boolean  @default(false)  // 是否为共同任务
 
+  // 执行方：SELF己方执行 | PARTNER对方执行 | BOTH双方执行
+  assigneeType  String  @default("SELF")
+
   // 重复设置
   repeatType    String?  // DAILY, WEEKLY, MONTHLY, CUSTOM
   repeatConfig  String?  // JSON
